@@ -125,48 +125,66 @@ form.add{position:relative;display:flex;margin:16px 0 0}form.add input{flex:1;mi
 .signature-box{border:1px solid var(--rule,#aaa);border-radius:6px;background:#fff;overflow:hidden;break-inside:avoid}#signature-pad{display:block;width:100%;height:220px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}#signature-print{display:none;width:100%;height:220px;object-fit:contain}.form-fields .money{position:relative;display:block}.form-fields .money-sign{position:absolute;left:13px;top:50%;transform:translateY(calc(-50% + 3.5px));color:var(--ink,#222);font-weight:500;pointer-events:none}.form-fields #total-price{padding-left:28px;font-weight:500;font-variant-numeric:tabular-nums}.form-fields #purchase-date,.form-fields #signed-date{background:#ebebeb;background:color-mix(in srgb,var(--card,#fff),var(--ink,#222) 8%);color:#666;color:var(--muted,#666);-webkit-text-fill-color:var(--muted,#666);opacity:1;cursor:not-allowed;pointer-events:none;-webkit-user-select:none;user-select:none}.form-fields #form-reference,.form-fields #signed-time{font-family:var(--mono,monospace);letter-spacing:.04em;background:color-mix(in srgb,var(--card,#fff),var(--ink,#222) 5%);cursor:default} @media print{#signed-time::placeholder,#total-price::placeholder{color:transparent}#signature-pad{display:none!important}#signature-print{display:block!important}.signature-box{background:#fff!important}}
 .form-errors{margin:18px 0 6px;padding:14px 16px;border:2px solid #B3261E;border-radius:12px;background:#FDECEA;color:#5F1410;font:15px/1.45 var(--sans,sans-serif);outline:none}.form-errors[hidden]{display:none}.form-errors p{margin:0 0 6px;font-weight:600;color:#5F1410}.form-errors ul{margin:0;padding-left:20px}.form-errors li{margin:4px 0}.form-errors button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:#5F1410;-webkit-tap-highlight-color:transparent}.form-errors button b{font-weight:600}@media (prefers-color-scheme:dark){.form-errors{background:#3A1412;border-color:#F2B8B5;color:#F9DEDC}.form-errors p,.form-errors button{color:#F9DEDC}}
 .form-fields input[aria-invalid=true]{border:2px solid #B3261E}.signature-box.is-missing{border:2px solid #B3261E}@media (prefers-color-scheme:dark){.form-fields input[aria-invalid=true],.signature-box.is-missing{border-color:#F2B8B5}}@media print{.form-errors{display:none!important}.form-fields input[aria-invalid=true],.signature-box.is-missing{border:1px solid #aaa!important}}
+.auto-row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.auto-row label{margin-bottom:6px}
+.sig-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}.sig-row .notice{margin:0}
+.btn-small{flex:none;border:1px solid var(--rule,#aaa);background:var(--card,#fff);color:var(--ink,#222);border-radius:999px;padding:9px 14px;font:500 14px/1 var(--sans,sans-serif);cursor:pointer;min-height:40px}
+.opt-tag{color:var(--muted,#666);font-weight:400}.btn-reset{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent);margin-top:28px}
+details.more.instructions{margin:4px 0 8px}details.more.instructions ul{font-size:14px;color:var(--muted)}
+.ref-row{grid-template-columns:2fr 3fr}.form-fields #form-reference{font-size:13px;letter-spacing:0;padding-left:10px;padding-right:8px}
+@media (max-width:375px){.form-fields #form-reference{font-size:12px}}
+@media (max-width:340px){.auto-row{grid-template-columns:1fr}}
+@media print{.auto-row{grid-template-columns:1fr 1fr}.btn-small{display:none}}
 </style></head><body><div class="wrap">
 <h1>Customer inspection and final-sale acknowledgment</h1><p class="kicker">Magic Mouse Memories · Credit-card purchases only</p>
-<p class="lede">For credit-card purchases only: complete the details, provide a phone number or email address, and sign in the box with your pen or finger.</p>
-<div class="instructions"><p class="notice">This is a fillable form, not a hosted submission service. Entries are not sent or stored automatically. Keep this page open until you have retained the completed record, then use the reset button at the bottom for the next customer.</p><p class="notice">Use a regular browser to fill it out. To retain a completed copy, use your browser’s Print command and choose PDF. The suggested file name is the customer’s name and the signing date, but your device may show a different name, so check it before saving. Check that all required entries are complete and visible before sharing. Printing does not automatically enforce required fields. Do not close the page first.</p></div>
+<p class="lede">Three quick steps: enter the total, read the acknowledgment, then add your details and sign with your pen or finger.</p>
 <div class="instructions form-errors" id="update-banner" role="status" hidden><p>A newer version of this form is available.</p><p style="font-weight:400">Finish and save the current customer first: updating clears anything typed in.</p><button type="button" id="update-now">Update now</button></div>
-<p class="notice instructions" id="form-version">Form version: Nov 1, 11:55am (lists missing items in red above the print button)</p>
+<details class="more instructions"><summary><b>Staff notes</b><span>How to save a copy and start the next customer.</span></summary><ul>
+<li>This is a fillable form, not a submission service. Nothing is sent or stored automatically, so keep the page open until you have saved the completed copy.</li>
+<li>Use a regular browser. To save a copy, tap <b>Check form and print / save PDF</b> and choose PDF. The suggested file name is the customer’s name and the signing date; check it before saving.</li>
+<li>Check that all entries are complete and visible before sharing. Then use <b>Reset form for next customer</b>. Reset clears everything, including the signature, and cannot be undone.</li>
+</ul></details>
+<p class="notice instructions" id="form-version">Form version: Nov 29, 9:45am (simpler layout, tracking number field)</p>
 <form class="form-fields" autocomplete="off">
-<fieldset><legend>Purchase details</legend>
-<label for="purchase-date">Purchase date<input id="purchase-date" type="text" readonly tabindex="-1" autocomplete="off" aria-describedby="purchase-date-note"></label>
-<p class="notice instructions" id="purchase-date-note">Filled in automatically with today’s date from this device when the page opens, and can’t be changed. Reset fills it in again for the next customer.</p>
+<fieldset><legend>1. Purchase</legend>
+<div class="auto-row ref-row">
+<label for="purchase-date">Purchase date<input id="purchase-date" type="text" readonly tabindex="-1" autocomplete="off" aria-describedby="auto-note"></label>
 <label for="form-reference">Form reference<input id="form-reference" type="text" readonly autocomplete="off" aria-describedby="reference-note"></label>
-<p class="notice" id="reference-note">Generated automatically for this form, with a new one after each reset. It is not a card or payment transaction number.</p>
+</div>
+<p class="notice" id="reference-note"><span class="instructions" id="auto-note">Both fill in automatically. </span>The form reference is not a card or payment transaction number.</p>
 <label for="total-price">Total price (including tax)<span class="money"><span class="money-sign" aria-hidden="true">$</span><input id="total-price" type="text" inputmode="decimal" required autocomplete="off" placeholder="0.00" pattern="\s*\$?\s*([0-9]{1,3}(,[0-9]{3})+|[0-9]+)(\.[0-9]{1,2})?\s*" title="Enter an amount like 24.50" aria-describedby="total-note"></span></label>
-<p class="notice instructions" id="total-note">Enter the final amount charged to the card, including tax, as it appears on the card receipt. It is typed in by hand, not calculated, and reset clears it.</p>
+<p class="notice instructions" id="total-note">The final amount charged to the card, as shown on the card receipt.</p>
+<label for="tracking-number">Tracking number <span class="opt-tag">(if shipped)</span><input id="tracking-number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-note"></label>
+<p class="notice instructions" id="tracking-note">Leave blank if the customer takes the item(s) today.</p>
 </fieldset>
-<section aria-labelledby="ack"><h2 id="ack">Acknowledgment</h2>
+<section aria-labelledby="ack"><h2 id="ack">2. Read and acknowledge</h2>
 <p>I have personally inspected the item(s) included in this purchase before completing it, including their visible condition, color, surface finish, and any fit or moving parts I was able to check. I accept their condition as inspected.</p>
 <p>I understand these are 3D-printed items and that visible print layers and minor surface variations may be present. This acknowledgment does not mean I have tested properties or functions that were not demonstrated or inspected.</p>
 <p>I was informed before payment that sales are final, with no returns or exchanges for change of mind, except as required by applicable law.</p>
 <p>This acknowledgment records my inspection and the disclosed final-sale policy. It does not waive statutory consumer rights, applicable warranty rights, or rights to dispute a credit-card transaction, and does not excuse misrepresentation or undisclosed defects.</p></section>
-<fieldset><legend>Customer signature</legend>
-<label for="customer">Customer name<input id="customer" type="text" autocomplete="off" required></label>
-<label for="contact">Contact information — phone number or email address (required)<input id="contact" type="text" required autocomplete="off" aria-describedby="contact-note"></label>
-<p class="notice" id="contact-note">Provide at least one: a phone number or an email address. Both are welcome but not required.</p>
-<label for="card-last-four">Last four digits of credit card (required)<input id="card-last-four" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="off" aria-describedby="card-note"></label>
-<p class="notice" id="card-note">For credit-card customers only. The card’s last four digits are required. Enter only those four digits; never the full card number, expiration date, or security code.</p>
-<p id="signature-label">Customer electronic signature — sign below</p>
+<fieldset><legend>3. Customer details and signature</legend>
+<label for="customer">Customer name<input id="customer" type="text" autocomplete="off" autocapitalize="words" required></label>
+<label for="contact">Phone number or email<input id="contact" type="text" required autocomplete="off" aria-describedby="contact-note"></label>
+<p class="notice instructions" id="contact-note">One is enough.</p>
+<label for="card-last-four">Last 4 digits of credit card<input id="card-last-four" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="off" aria-describedby="card-note"></label>
+<p class="notice" id="card-note">Only the last 4 digits. Never the full card number, expiration date or security code.</p>
+<p id="signature-label">Sign below</p>
 <p class="notice" id="signature-help">Use your Apple Pencil, another compatible pen, or your finger. By signing, I confirm that I have reviewed the acknowledgment above and intend this mark to serve as my electronic signature for this completed record.</p>
 <div class="signature-box"><canvas id="signature-pad" aria-labelledby="signature-label" aria-describedby="signature-help" role="img">Open this form in a browser with canvas support to draw your signature.</canvas><img id="signature-print" alt="Customer's handwritten signature"></div>
-<p class="notice instructions" id="signature-status" role="status" aria-live="polite">Not signed yet.</p>
-<button class="btn instructions" type="button" id="clear-signature">Clear Signature</button>
-<label for="signed-date">Date<input id="signed-date" type="text" readonly tabindex="-1" autocomplete="off" aria-describedby="signed-date-note"></label>
-<p class="notice instructions" id="signed-date-note">Same as the purchase date, filled in automatically. Nothing to type.</p>
-<label for="signed-time">Time<input id="signed-time" type="text" readonly autocomplete="off" placeholder="Tap Enter current time" aria-describedby="time-note"></label>
-<button class="btn instructions" type="button" id="insert-time">Enter current time</button>
-<p class="notice instructions" id="time-note" role="status" aria-live="polite">Filled in automatically from this device’s clock when the page opens and after reset. It stays fixed while the customer signs and you print; tap Enter current time to update it.</p>
-<label for="seller">Seller initials<input id="seller" type="text" autocomplete="off" required></label></fieldset>
-<p class="notice">Retain the completed PDF before resetting. Reset clears every entry and the drawn signature and cannot be undone.</p>
+<div class="sig-row instructions"><p class="notice" id="signature-status" role="status" aria-live="polite">Not signed yet.</p><button class="btn-small" type="button" id="clear-signature">Clear signature</button></div>
+<div class="auto-row">
+<label for="signed-date">Date<input id="signed-date" type="text" readonly tabindex="-1" autocomplete="off"></label>
+<label for="signed-time">Time<input id="signed-time" type="text" readonly autocomplete="off" placeholder="Tap Update time" aria-describedby="time-note"></label>
+</div>
+<div class="sig-row instructions"><p class="notice" id="time-note" role="status" aria-live="polite">Date and time fill in automatically.</p><button class="btn-small" type="button" id="insert-time">Update time</button></div>
+</fieldset>
+<fieldset><legend>Staff</legend>
+<label for="seller">Seller initials<input id="seller" type="text" autocomplete="off" autocapitalize="characters" required></label>
+</fieldset>
 <div class="instructions form-errors" id="form-errors" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
 <button class="btn instructions" type="button" id="print-form">Check form and print / save PDF</button>
-<button class="btn instructions" type="reset">Reset form for next customer</button>
-</form><div class="sources"><b>Source</b><p>Magic Mouse Memories customer inspection and final-sale acknowledgment supplied for this conversion. Original acknowledgment wording retained; handwritten electronic signature, required contact information, and required card last-four fields included for credit-card purchases. An automatically generated form reference replaces the receipt / transaction number, and the separate condition and exceptions section has been removed. The suggested PDF file name uses the customer’s name. The purchase date, signing date and time fill in automatically from the device’s clock when the page opens and after reset; a button updates the time. A hand-entered total price, including tax, replaces the item and quantity list. When something is missing or entered incorrectly, the check button lists each item by name right above the button instead of printing.</p></div>
+<p class="notice instructions">Save the completed PDF before resetting. Reset clears every entry and the signature and cannot be undone.</p>
+<button class="btn instructions btn-reset" type="reset">Reset form for next customer</button>
+</form><div class="sources"><b>Source</b><p>Magic Mouse Memories customer inspection and final-sale acknowledgment supplied for this conversion. Original acknowledgment wording retained word for word; handwritten electronic signature, required contact information, and required card last-four fields included for credit-card purchases. An automatically generated form reference replaces the receipt / transaction number. The purchase date, signing date and time fill in automatically from the device’s clock. A hand-entered total price, including tax, replaces the item and quantity list. An optional tracking number field records the shipment when the purchase is shipped. Nov 29: layout simplified into three numbered steps, with staff instructions folded into Staff notes.</p></div>
 </div>
 <script>
 (()=>{
@@ -219,7 +237,7 @@ if(!v(nameInput))out.push({el:nameInput,name:'Customer name',msg:'missing'});
 if(!v(contactInput))out.push({el:contactInput,name:'Phone number or email',msg:'missing'});
 const c=v(cardInput);if(!c)out.push({el:cardInput,name:'Last four digits of card',msg:'missing'});else if(!/^[0-9]{4}$/.test(c))out.push({el:cardInput,name:'Last four digits of card',msg:'must be exactly 4 numbers'});
 if(!strokes.length)out.push({el:canvas,name:'Customer signature',msg:'not signed yet'});
-if(!v(timeInput))out.push({el:timeInput,name:'Time',msg:'tap Enter current time'});
+if(!v(timeInput))out.push({el:timeInput,name:'Time',msg:'tap Update time'});
 if(!v(sellerInput))out.push({el:sellerInput,name:'Seller initials',msg:'missing'});
 return out}
 const CHECKED=[totalInput,nameInput,contactInput,cardInput,timeInput,sellerInput];
@@ -231,7 +249,7 @@ function recheck(){if(errorBox.hidden)return;const p=findProblems();markFields(p
 CHECKED.forEach(el=>{el.addEventListener('input',recheck);el.addEventListener('change',recheck)});
 canvas.addEventListener('pointerup',recheck);document.getElementById('clear-signature').addEventListener('click',recheck);document.getElementById('insert-time').addEventListener('click',recheck);
 form.addEventListener('reset',()=>setTimeout(hideProblems,0));
-document.getElementById('print-form').addEventListener('click',()=>{formatTotal();const problems=findProblems();markFields(problems);if(problems.length){if(!strokes.length)status.textContent='Please sign in the box before saving.';if(!timeInput.value.trim())timeNote.textContent='Please tap Enter current time before saving.';showProblems(problems);try{errorBox.focus({preventScroll:true})}catch(e){}errorBox.scrollIntoView({block:'nearest'});return}hideProblems();updateTitle();render();window.print()});
+document.getElementById('print-form').addEventListener('click',()=>{formatTotal();const problems=findProblems();markFields(problems);if(problems.length){if(!strokes.length)status.textContent='Please sign in the box before saving.';if(!timeInput.value.trim())timeNote.textContent='Please tap Update time before saving.';showProblems(problems);try{errorBox.focus({preventScroll:true})}catch(e){}errorBox.scrollIntoView({block:'nearest'});return}hideProblems();updateTitle();render();window.print()});
 form.addEventListener('submit',e=>e.preventDefault());
 window.addEventListener('beforeprint',()=>{updateTitle();render()});
 if(window.ResizeObserver)new ResizeObserver(render).observe(canvas);else window.addEventListener('resize',render);
@@ -241,10 +259,10 @@ render();
 </script>
 <script>
 (()=>{
-const FORM_VERSION='2026-11-01-1155';
+const FORM_VERSION='2026-11-29-0945';
 const banner=document.getElementById('update-banner'),base=location.href.split('#')[0].split('?')[0];
 let checking=false;
-function untouched(){const ids=['total-price','customer','contact','card-last-four','seller'];if(ids.some(id=>{const el=document.getElementById(id);return el&&el.value.trim()}))return false;const st=document.getElementById('signature-status');return !st||/Not signed/.test(st.textContent)}
+function untouched(){const ids=['total-price','tracking-number','customer','contact','card-last-four','seller'];if(ids.some(id=>{const el=document.getElementById(id);return el&&el.value.trim()}))return false;const st=document.getElementById('signature-status');return !st||/Not signed/.test(st.textContent)}
 function go(v){location.replace(base+'?v='+encodeURIComponent(v))}
 function check(){if(checking||!window.fetch)return;checking=true;fetch(base+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/FORM_VERSION='([^']+)'/.exec(t);if(!m||m[1]===FORM_VERSION)return;const key='mmm-form-updated-to-'+m[1];let tried=false;try{tried=sessionStorage.getItem(key)==='1'}catch(e){}if(untouched()&&!tried){try{sessionStorage.setItem(key,'1')}catch(e){}go(m[1]);return}banner.hidden=false;document.getElementById('update-now').onclick=()=>go(m[1])}).catch(()=>{}).finally(()=>{checking=false})}
 window.addEventListener('pageshow',check);
