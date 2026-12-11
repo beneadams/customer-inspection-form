@@ -1,5 +1,5 @@
-const CACHE='mmm-sales-v2';
-const SHELL=['./','./index.html','./install.html','./manifest.json','./icon.svg','./icon-180.png','./icon-192.png','./app-screenshot.jpg'];
+const CACHE='mmm-sales-v3';
+const SHELL=['./','./index.html','./install.html','./manifest.json','./favicon-64.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./app-screenshot.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -14,7 +14,7 @@ async function checkItems(){
     const db=await caches.open('mmm-seen');const s=await db.match('seen');const seen=s?await s.json():null;
     const ids=(d.items||[]).map(i=>i.id);
     if(seen){const fresh=(d.items||[]).filter(i=>!seen.includes(i.id));
-      for(const i of fresh.slice(0,3))await self.registration.showNotification(label(i.type)+': '+i.title,{body:i.text||'',icon:'icon.svg',tag:i.id,data:{url:'./#shop'}});}
+      for(const i of fresh.slice(0,3))await self.registration.showNotification(label(i.type)+': '+i.title,{body:i.text||'',icon:'icon-192.png',tag:i.id,data:{url:'./#shop'}});}
     await db.put('seen',new Response(JSON.stringify(Array.from(new Set([...(seen||[]),...ids])))));
   }catch(e){}
 }
