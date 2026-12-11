@@ -192,7 +192,9 @@ def apply_payment(payment):
             # Bank returned a transfer we had already credited: take the credit back.
             c.execute("INSERT OR IGNORE INTO ledger(customer_id,delta_cents,kind,ref,note,created) VALUES(?,?,?,?,?,?)",
                       (t["customer_id"], -t["amount_cents"], "reversal", "reversal:" + pid, "Bank transfer returned", now()))
-        c.execute("UPDATE topups SET status=?, updated=? WHERE id=?", (status, now(), t["id"]))
+        errs = (payment.get("bank_account_details") or {}).get("errors") or payment.get("errors") or []
+        reason = errs[0].get("code") if (status in ("FAILED", "CANCELED") and errs) else t["error"]
+        c.execute("UPDATE topups SET status=?, error=?, updated=? WHERE id=?", (status, reason, now(), t["id"]))
         return status
 
 
