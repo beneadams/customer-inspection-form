@@ -33,7 +33,7 @@ async function api(path, {method='GET', body, form} = {}) {
 function setMe(j){ me = j; csrf = j.csrf || csrf; }
 
 /* ---------- screens ---------- */
-const SCREENS = ['s-login','s-mfa','s-setup','s-enroll','s-codes','s-list','s-edit','s-acct'];
+const SCREENS = ['s-login','s-mfa','s-setup','s-enroll','s-codes','s-list','s-pay','s-edit','s-acct'];
 function screen(id, sub){
   $('#boot').hidden = true;
   SCREENS.forEach(s => $('#'+s).hidden = s !== id);
@@ -142,6 +142,7 @@ $('#c-done').addEventListener('click', () => { $('#c-list').innerHTML = ''; $('#
 const money = c => c == null ? '' : '$' + (c / 100).toFixed(2);
 async function showList(){
   screen('s-list', 'Your items');
+  refreshZelleCount();
   try { items = (await api('/api/admin/products?archived=1')).items; } catch (x) { $('#p-list').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; return; }
   renderList();
 }
@@ -284,6 +285,108 @@ $('#f-pw').addEventListener('submit', async e => {
   catch (x) { msg('#a-pw-msg', x.message); }
 });
 $('#a-out').addEventListener('click', async () => { await api('/api/admin/logout', {method:'POST'}).catch(()=>{}); me = null; csrf = ''; route(); });
+
+/* ---------- Zelle payments (logged by hand; nothing here talks to Zelle or a bank) ---------- */
+const ZST = {pending:'Pending · not spendable', received:'Received · added to balance', not_received:'Not received'};
+let zStatus = 'pending', zCust = null, zKey = '', zSearchT, zBusy = false;
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/-/g, '');
+const when = t => t ? new Date(t * 1000).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+const usd = c => '$' + (c / 100).toFixed(2);
+function setZCount(n){ $$('.z-count').forEach(e => { e.textContent = n; e.hidden = !n; }); }
+async function refreshZelleCount(){ try { setZCount((await api('/api/admin/zelle?status=pending')).counts.pending); } catch (e) {} }
+
+async function showPay(){
+  screen('s-pay', 'Zelle payments');
+  if (!zKey) zKey = newKey();
+  msg('#z-msg', '');
+  searchCustomers();
+  loadZelle();
+}
+$$('.go-pay').forEach(b => b.addEventListener('click', showPay));
+$('#z-items').addEventListener('click', showList);
+
+async function searchCustomers(){
+  const q = $('#z-q').value.trim();
+  try {
+    const j = await api('/api/admin/customers?q=' + encodeURIComponent(q));
+    $('#z-test').hidden = !j.testMode;
+    const list = j.customers.filter(c => !zCust || c.id !== zCust.id);
+    $('#z-custs').innerHTML = list.length ? list.slice(0, 6).map(c => `<button type="button" class="cust" data-id="${esc(c.id)}"><b>${esc(c.name)}</b>
+      <small>${esc(c.email || 'No email')} · ${usd(c.availableCents)} available${c.pendingCents ? ' · ' + usd(c.pendingCents) + ' pending' : ''}</small></button>`).join('')
+      : `<p class="hint">${q ? 'No customer matches that.' : 'No customers yet. A customer gets an account when they set up store credit.'}</p>`;
+    $$('#z-custs .cust').forEach(b => b.addEventListener('click', () => pickCustomer(j.customers.find(c => c.id === b.dataset.id))));
+  } catch (x) { $('#z-custs').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; }
+}
+function pickCustomer(c){
+  zCust = c; zKey = newKey();
+  $('#z-picked').innerHTML = c ? `<div class="cust on"><b>${esc(c.name)}</b><small>${esc(c.email || 'No email')} · ${usd(c.availableCents)} available${c.pendingCents ? ' · ' + usd(c.pendingCents) + ' pending' : ''}</small></div>
+    <button class="link" type="button" id="z-unpick">Choose someone else</button>` : '';
+  $('#z-custs').hidden = !!c; $('#z-q').closest('label').hidden = !!c;
+  if (c) $('#z-unpick').addEventListener('click', () => { pickCustomer(null); searchCustomers(); });
+  if (c) $('#z-amt').focus();
+}
+$('#z-q').addEventListener('input', () => { clearTimeout(zSearchT); zSearchT = setTimeout(searchCustomers, 250); });
+['#z-amt', '#z-ref', '#z-sender', '#z-note'].forEach(s => $(s).addEventListener('input', () => { zKey = newKey(); }));
+
+$('#f-zelle').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#z-msg', '');
+  if (zBusy) return;
+  if (!zCust) return msg('#z-msg', 'Pick the customer this payment is from.');
+  const amount = $('#z-amt').value.trim().replace(/^\$/, '');
+  if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return msg('#z-msg', 'Enter the amount, like 25.00.');
+  zBusy = true; $('#z-save').disabled = true;
+  try {
+    const j = await api('/api/admin/zelle', {method:'POST', body:{customerId: zCust.id, amount, reference: $('#z-ref').value.trim(),
+      senderName: $('#z-sender').value.trim(), note: $('#z-note').value.trim(), idempotencyKey: zKey}});
+    toast(`Logged ${usd(j.payment.amountCents)} from ${j.payment.customerName} as pending`);
+    ['#z-amt', '#z-ref', '#z-sender', '#z-note', '#z-q'].forEach(s => $(s).value = '');
+    pickCustomer(null); zKey = newKey(); searchCustomers();
+    zStatus = 'pending'; $$('#z-tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === 'pending'));
+    loadZelle();
+  } catch (x) { msg('#z-msg', x.message); }
+  finally { zBusy = false; $('#z-save').disabled = false; }
+});
+
+$('#z-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; zStatus = b.dataset.s; $$('#z-tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadZelle(); });
+
+async function loadZelle(){
+  try {
+    const j = await api('/api/admin/zelle?status=' + zStatus);
+    setZCount(j.counts.pending); $('#z-test').hidden = !j.testMode;
+    $('#z-list').innerHTML = j.payments.length ? j.payments.map(p => `<div class="zrow" data-id="${esc(p.id)}">
+      <div class="top"><div class="who">${esc(p.customerName)}<div class="meta" style="margin:0">${esc(p.customerEmail)}</div></div><div class="amt">${usd(p.amountCents)}</div></div>
+      <div style="margin-top:6px"><span class="zpill">Zelle</span> <span class="zpill z-${esc(p.status)}">${esc(ZST[p.status])}</span></div>
+      <div class="meta">${p.reference ? 'Confirmation # ' + esc(p.reference) + ' · ' : 'No confirmation # · '}${p.senderName ? 'From ' + esc(p.senderName) + ' · ' : ''}Logged ${esc(when(p.reportedAt))} by ${esc(p.reportedBy)}</div>
+      ${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}
+      ${p.decidedAt ? `<div class="meta">${p.status === 'received' ? 'Checked and marked received' : 'Marked not received'} ${esc(when(p.decidedAt))} by ${esc(p.decidedBy)}${p.decisionNote ? ': ' + esc(p.decisionNote) : ''}</div>` : ''}
+      ${p.status === 'pending' ? `<div class="acts"><button class="btn ghost z-no" type="button">Not received</button><button class="btn z-yes" type="button">Mark received</button></div>` : ''}
+    </div>`).join('')
+    : `<div class="empty">${zStatus === 'pending' ? 'No Zelle payments waiting to be checked.' : 'Nothing in this list yet.'}</div>`;
+    $$('#z-list .zrow').forEach(row => {
+      const p = j.payments.find(x => x.id === row.dataset.id);
+      const yes = row.querySelector('.z-yes'), no = row.querySelector('.z-no');
+      if (yes) yes.addEventListener('click', () => markReceived(p, yes));
+      if (no) no.addEventListener('click', () => markNotReceived(p, no));
+    });
+  } catch (x) { $('#z-list').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; }
+}
+async function markReceived(p, b){
+  if (!confirm(`Did ${usd(p.amountCents)} from ${p.senderName || p.customerName}${p.reference ? ' (confirmation # ' + p.reference + ')' : ''} show up in your bank or Zelle app?\n\nTapping OK adds ${usd(p.amountCents)} to ${p.customerName}'s balance, and they can spend it right away.`)) return;
+  b.disabled = true;
+  try {
+    const j = await api(`/api/admin/zelle/${encodeURIComponent(p.id)}/received`, {method:'POST', body:{confirm: true, amountCents: p.amountCents}});
+    toast(j.duplicate ? 'Already marked received. Nothing extra was added.' : `${usd(p.amountCents)} added. ${j.customer.name} now has ${usd(j.customer.availableCents)} to spend.`);
+  } catch (x) { toast(x.message); }
+  loadZelle();
+}
+async function markNotReceived(p, b){
+  const reason = prompt(`Mark ${usd(p.amountCents)} from ${p.customerName} as not received? Nothing will be added to their balance.\n\nReason (optional):`, '');
+  if (reason === null) return;
+  b.disabled = true;
+  try { await api(`/api/admin/zelle/${encodeURIComponent(p.id)}/not-received`, {method:'POST', body:{reason}}); toast('Marked not received. Nothing was added.'); }
+  catch (x) { toast(x.message); }
+  loadZelle();
+}
 
 window.addEventListener('beforeunload', e => { if (dirty && !$('#s-edit').hidden) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('hashchange', () => { if (/setup=/.test(location.hash)) { me = null; route(); } });

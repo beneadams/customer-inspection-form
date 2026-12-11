@@ -61,6 +61,17 @@ CREATE TABLE IF NOT EXISTS ledger(
   note TEXT, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS webhook_events(
   event_id TEXT PRIMARY KEY, type TEXT, received INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS manual_payments(
+  id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id),
+  method TEXT NOT NULL CHECK(method IN ('zelle')),
+  amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+  reference TEXT, reference_key TEXT, sender_name TEXT, note TEXT,
+  status TEXT NOT NULL CHECK(status IN ('REPORTED','RECEIVED','NOT_RECEIVED')),
+  idempotency_key TEXT UNIQUE NOT NULL,
+  reported_by INTEGER, reported_at INTEGER NOT NULL,
+  decided_by INTEGER, decided_at INTEGER, decision_note TEXT, updated INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS manual_payments_ref ON manual_payments(method, reference_key)
+  WHERE reference_key IS NOT NULL;
 """
 
 
@@ -97,6 +108,8 @@ def balances(customer_id):
     c = db()
     avail = c.execute("SELECT COALESCE(SUM(delta_cents),0) FROM ledger WHERE customer_id=?", (customer_id,)).fetchone()[0]
     pending = c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM topups WHERE customer_id=? AND status IN ('PENDING','APPROVED','CREATING')", (customer_id,)).fetchone()[0]
+    # Zelle payments a seller logged but hasn't yet marked received: shown as pending, never spendable.
+    pending += c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM manual_payments WHERE customer_id=? AND status='REPORTED'", (customer_id,)).fetchone()[0]
     return avail, pending
 
 
@@ -262,8 +275,9 @@ def wallet_json(cust):
     c = db()
     tops = [dict(r) for r in c.execute("SELECT id,amount_cents,method,status,error,created,updated FROM topups WHERE customer_id=? ORDER BY created DESC LIMIT 20", (cust["id"],))]
     hist = [dict(r) for r in c.execute("SELECT delta_cents,kind,note,created FROM ledger WHERE customer_id=? ORDER BY id DESC LIMIT 50", (cust["id"],))]
+    zelle = [dict(r) for r in c.execute("SELECT amount_cents,status,reported_at AS created FROM manual_payments WHERE customer_id=? AND status<>'NOT_RECEIVED' ORDER BY reported_at DESC LIMIT 20", (cust["id"],))]
     return dict(customer={"id": cust["id"], "name": cust["name"]}, availableCents=avail,
-                pendingCents=pending, topups=tops, history=hist)
+                pendingCents=pending, topups=tops, history=hist, zelle=zelle)
 
 
 @app.get("/api/wallet")
@@ -403,6 +417,184 @@ def square_webhook():
 import catalog  # noqa: E402
 
 catalog.init_app(app, static_dir=cfg("SERVE_STATIC"))
+
+
+# ---------------------------------------------------------------- manual Zelle payments (seller admin)
+# MMM Sales has no connection to Zelle or any bank. A seller logs a Zelle transfer a customer
+# says they sent; it shows as pending and is NOT spendable. Credit is added only when a signed-in
+# seller checks their own bank/Zelle app and marks it received, and only once (ledger ref is unique).
+ZELLE_STATES = {"pending": "REPORTED", "received": "RECEIVED", "not_received": "NOT_RECEIVED"}
+
+
+def _seller():
+    return catalog.require()
+
+
+def _parse_cents(v):
+    if isinstance(v, int) and not isinstance(v, bool):
+        return v
+    try:
+        s = str(v).strip().replace("$", "").replace(",", "")
+        if not s or not all(ch.isdigit() or ch == "." for ch in s) or s.count(".") > 1:
+            return None
+        whole, _, frac = s.partition(".")
+        if len(frac) > 2:
+            return None
+        return int(whole or "0") * 100 + int((frac + "00")[:2])
+    except (TypeError, ValueError):
+        return None
+
+
+def _ref_key(ref):
+    k = "".join(ch for ch in (ref or "").upper() if ch.isalnum())
+    return k or None
+
+
+def _customer_brief(cid):
+    r = db().execute("SELECT id,name,email FROM customers WHERE id=?", (cid,)).fetchone()
+    if not r:
+        return None
+    avail, pending = balances(cid)
+    return dict(id=r["id"], name=r["name"], email=r["email"] or "", availableCents=avail, pendingCents=pending)
+
+
+def _manual_json(r):
+    names = {}
+    for k in ("reported_by", "decided_by"):
+        if r[k]:
+            a = catalog.cdb().execute("SELECT name FROM admins WHERE id=?", (r[k],)).fetchone()
+            names[k] = a["name"] if a else "?"
+    cust = db().execute("SELECT name,email FROM customers WHERE id=?", (r["customer_id"],)).fetchone()
+    return dict(id=r["id"], method="Zelle", customerId=r["customer_id"],
+                customerName=cust["name"] if cust else "?", customerEmail=(cust["email"] if cust else "") or "",
+                amountCents=r["amount_cents"], reference=r["reference"] or "", senderName=r["sender_name"] or "",
+                note=r["note"] or "", status={v: k for k, v in ZELLE_STATES.items()}[r["status"]],
+                reportedAt=r["reported_at"], reportedBy=names.get("reported_by", ""),
+                decidedAt=r["decided_at"], decidedBy=names.get("decided_by", ""), decisionNote=r["decision_note"] or "")
+
+
+@app.get("/api/admin/customers")
+def admin_customers():
+    s, e = _seller()
+    if e:
+        return e
+    q = (request.args.get("q") or "").strip().lower()[:80]
+    like = "%" + q.replace("%", "").replace("_", "") + "%"
+    rows = db().execute("SELECT id FROM customers WHERE lower(name) LIKE ? OR lower(COALESCE(email,'')) LIKE ? OR id=? "
+                        "ORDER BY name COLLATE NOCASE LIMIT 30", (like, like, q)).fetchall()
+    return jsonify(customers=[_customer_brief(r["id"]) for r in rows], testMode=env() != "production")
+
+
+@app.get("/api/admin/zelle")
+def admin_zelle_list():
+    s, e = _seller()
+    if e:
+        return e
+    st = ZELLE_STATES.get(request.args.get("status", "pending"), "REPORTED")
+    rows = db().execute("SELECT * FROM manual_payments WHERE status=? ORDER BY reported_at DESC LIMIT 100", (st,)).fetchall()
+    counts = {k: db().execute("SELECT COUNT(*) FROM manual_payments WHERE status=?", (v,)).fetchone()[0]
+              for k, v in ZELLE_STATES.items()}
+    return jsonify(payments=[_manual_json(r) for r in rows], counts=counts, testMode=env() != "production")
+
+
+@app.post("/api/admin/zelle")
+def admin_zelle_log():
+    """Log a Zelle payment as pending. This never adds spendable credit."""
+    s, e = _seller()
+    if e:
+        return e
+    b = catalog.json_body()
+    if b is None:
+        return err("Bad request")
+    cid = str(b.get("customerId") or "")
+    if not db().execute("SELECT 1 FROM customers WHERE id=?", (cid,)).fetchone():
+        return err("Pick the customer this payment is from.")
+    amount = _parse_cents(b.get("amount", b.get("amountCents")))
+    if amount is None or amount <= 0:
+        return err("Enter the amount, like 25.00.")
+    if amount > max_cents():
+        return err("That's more than $%.2f. Split it or check the amount." % (max_cents() / 100))
+    ref = str(b.get("reference") or "").strip()[:80]
+    sender = str(b.get("senderName") or "").strip()[:80]
+    note = str(b.get("note") or "").strip()[:300]
+    key = str(b.get("idempotencyKey") or "")
+    if not (8 <= len(key) <= 64):
+        return err("This page is out of date. Reload and try again.")
+    mid = "zel_" + uuid.uuid4().hex[:16]
+    with tx() as c:
+        same = c.execute("SELECT * FROM manual_payments WHERE idempotency_key=?", (key,)).fetchone()
+        if same:  # double tap on "Log": return the one already saved
+            return jsonify(payment=_manual_json(same), duplicate=True, customer=_customer_brief(same["customer_id"]))
+        rk = _ref_key(ref)
+        if rk:
+            dup = c.execute("SELECT * FROM manual_payments WHERE method='zelle' AND reference_key=?", (rk,)).fetchone()
+            if dup:
+                d = _manual_json(dup)
+                return err("Zelle reference %s is already logged for %s ($%.2f, %s)." % (
+                    ref, d["customerName"], d["amountCents"] / 100, d["status"].replace("_", " ")), 409)
+        c.execute("INSERT INTO manual_payments(id,customer_id,method,amount_cents,reference,reference_key,sender_name,note,"
+                  "status,idempotency_key,reported_by,reported_at,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (mid, cid, "zelle", amount, ref or None, rk, sender or None, note or None, "REPORTED", key,
+                   s["admin_id"], now(), now()))
+    catalog.audit(s["admin_id"], "zelle_logged", "%s %s %d" % (mid, cid, amount))
+    r = db().execute("SELECT * FROM manual_payments WHERE id=?", (mid,)).fetchone()
+    return jsonify(payment=_manual_json(r), duplicate=False, customer=_customer_brief(cid)), 201
+
+
+@app.post("/api/admin/zelle/<mid>/received")
+def admin_zelle_received(mid):
+    """Seller confirms they saw the money in their own bank/Zelle app. Credits once."""
+    s, e = _seller()
+    if e:
+        return e
+    b = catalog.json_body() or {}
+    if b.get("confirm") is not True:
+        return err("Confirm that you saw this payment in your bank or Zelle app.")
+    with tx() as c:
+        r = c.execute("SELECT * FROM manual_payments WHERE id=?", (mid,)).fetchone()
+        if not r:
+            return err("Not found", 404)
+        if _parse_cents(b.get("amountCents")) != r["amount_cents"]:
+            return err("The amount changed. Reload and check it again.", 409)
+        if r["status"] == "RECEIVED":
+            dup = True
+        elif r["status"] != "REPORTED":
+            return err("This payment was marked not received. Log it again if it shows up.", 409)
+        else:
+            dup = False
+            c.execute("INSERT OR IGNORE INTO ledger(customer_id,delta_cents,kind,ref,note,created) VALUES(?,?,?,?,?,?)",
+                      (r["customer_id"], r["amount_cents"], "zelle", "zelle:" + mid,
+                       "Zelle payment" + (" " + r["reference"] if r["reference"] else "") + ", checked by seller", now()))
+            c.execute("UPDATE manual_payments SET status='RECEIVED', decided_by=?, decided_at=?, updated=? "
+                      "WHERE id=? AND status='REPORTED'", (s["admin_id"], now(), now(), mid))
+    if not dup:
+        catalog.audit(s["admin_id"], "zelle_received", "%s %s %d" % (mid, r["customer_id"], r["amount_cents"]))
+    r = db().execute("SELECT * FROM manual_payments WHERE id=?", (mid,)).fetchone()
+    return jsonify(payment=_manual_json(r), duplicate=dup, customer=_customer_brief(r["customer_id"]))
+
+
+@app.post("/api/admin/zelle/<mid>/not-received")
+def admin_zelle_not_received(mid):
+    """Close a pending Zelle entry that never arrived. Adds nothing."""
+    s, e = _seller()
+    if e:
+        return e
+    b = catalog.json_body() or {}
+    reason = str(b.get("reason") or "").strip()[:200]
+    with tx() as c:
+        r = c.execute("SELECT * FROM manual_payments WHERE id=?", (mid,)).fetchone()
+        if not r:
+            return err("Not found", 404)
+        if r["status"] == "RECEIVED":
+            return err("This one is already marked received and added to the customer's balance.", 409)
+        changed = r["status"] == "REPORTED"
+        if changed:
+            c.execute("UPDATE manual_payments SET status='NOT_RECEIVED', reference_key=NULL, decided_by=?, decided_at=?, decision_note=?, updated=? "
+                      "WHERE id=? AND status='REPORTED'", (s["admin_id"], now(), reason or None, now(), mid))
+    if changed:
+        catalog.audit(s["admin_id"], "zelle_not_received", "%s %s %d" % (mid, r["customer_id"], r["amount_cents"]))
+    r = db().execute("SELECT * FROM manual_payments WHERE id=?", (mid,)).fetchone()
+    return jsonify(payment=_manual_json(r), duplicate=not changed, customer=_customer_brief(r["customer_id"]))
 
 
 if __name__ == "__main__":

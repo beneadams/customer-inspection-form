@@ -76,6 +76,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#1b1640;padding:12px 18px;border-radius:999px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .status-line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px;margin:0 0 14px}
+.nav button{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:10px 6px;font:700 14.5px var(--sans);cursor:pointer}
+.nav button[aria-current=page]{background:#fff;color:var(--lav-ink,#4f3a9a);box-shadow:0 2px 10px rgba(119,89,196,.15)}
+.nav .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--peach,#fae9e6);color:var(--peach-ink,#8a4b14);font-size:12px;line-height:20px}
+.zpill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--lav-soft,#efe9fb);color:var(--lav-ink,#4f3a9a);letter-spacing:.02em}
+.z-pending{background:var(--peach,#fae9e6);color:var(--peach-ink,#8a4b14)}.z-received{background:var(--mint-soft,#e6f9f0);color:var(--mint-ink,#1e6a4f)}.z-not_received{background:#f1eef6;color:var(--muted)}
+.zrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.zrow .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.zrow .who{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.zrow .amt{font:800 18px var(--round,var(--sans));font-variant-numeric:tabular-nums;white-space:nowrap}
+.zrow .meta{color:var(--muted);font-size:13px;margin-top:4px;word-break:break-word}
+.zrow .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.zrow .acts .btn{margin:0;padding:11px 8px;font-size:14px}
+.cust{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;cursor:pointer;font:inherit;color:var(--ink)}
+.cust small{display:block;color:var(--muted);font-size:12.5px}
+.cust.on{border-color:#b9a6ea;background:var(--lav-soft,#efe9fb);box-shadow:0 0 0 3px rgba(119,89,196,.15)}
+#z-picked{margin-top:8px}
 @media (max-width:380px){.types{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
@@ -148,9 +164,36 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 
 <!-- PRODUCT LIST -->
 <section id="s-list" hidden>
+<nav class="nav" aria-label="Seller sections"><button type="button" aria-current="page">Items</button><button type="button" class="go-pay">Zelle payments<span class="cnt z-count" hidden></span></button></nav>
 <div class="status-line"><h2>Your items</h2></div><p class="sub" id="p-sum">Everything you post shows in the shop once it's published.</p>
 <div class="tabs" id="p-tabs"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="published" aria-pressed="false">Live</button><button type="button" data-f="draft" aria-pressed="false">Drafts</button><button type="button" data-f="archived" aria-pressed="false">Archived</button></div>
 <div id="p-list"><div class="empty">Loading…</div></div>
+</section>
+
+<!-- ZELLE PAYMENTS (manual) -->
+<section id="s-pay" hidden>
+<nav class="nav" aria-label="Seller sections"><button type="button" id="z-items">Items</button><button type="button" aria-current="page">Zelle payments<span class="cnt z-count" hidden></span></button></nav>
+<h2>Zelle payments</h2>
+<p class="sub">When a customer says they sent you money by Zelle, log it here. It shows on their account as <b>pending</b> and can't be spent until you check your bank or Zelle app and mark it received.</p>
+<div class="msg info" id="z-test" hidden><b>Practice mode.</b> Store credit is still in test mode, so these balances are for practice, not real store credit.</div>
+<div class="msg info">MMM Sales isn't connected to Zelle or your bank. It can't see payments or check them for you. You confirm each one yourself.</div>
+
+<form class="card" id="f-zelle" novalidate style="margin-top:14px">
+<h3><span class="num">1</span>Who sent it?</h3>
+<label>Find the customer<input id="z-q" type="search" placeholder="Name or email" autocomplete="off" autocapitalize="off"></label>
+<div id="z-custs"></div>
+<div id="z-picked"></div>
+<h3 style="margin-top:16px"><span class="num">2</span>Payment details</h3>
+<div class="row"><label>Amount<input id="z-amt" inputmode="decimal" placeholder="0.00"></label>
+<label>Zelle confirmation # <span class="opt">(recommended)</span><input id="z-ref" maxlength="80" autocapitalize="characters" placeholder="From the receipt"></label></div>
+<label>Name it came from in Zelle <span class="opt">(optional)</span><input id="z-sender" maxlength="80" placeholder="If different from the customer"></label>
+<label>Note <span class="opt">(optional)</span><input id="z-note" maxlength="300" placeholder="e.g. May charm preorder"></label>
+<button class="btn" type="submit" id="z-save">Log as pending</button>
+<p class="hint">Logging doesn't add spendable credit. You'll mark it received in the list below once you see it.</p>
+<div id="z-msg"></div></form>
+
+<div class="tabs" id="z-tabs"><button type="button" data-s="pending" aria-pressed="true">Pending</button><button type="button" data-s="received" aria-pressed="false">Received</button><button type="button" data-s="not_received" aria-pressed="false">Not received</button></div>
+<div id="z-list"><div class="empty">Loading…</div></div>
 </section>
 
 <!-- PRODUCT EDITOR -->
@@ -204,5 +247,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <div class="bar" id="bar-list" hidden><div class="in"><button class="btn" type="button" id="p-new">+ Add an item</button></div></div>
 <div class="bar" id="bar-edit" hidden><div class="in"><button class="btn ghost" type="button" id="ed-save">Save draft</button><button class="btn" type="button" id="ed-publish">Publish</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=2"></script>
 </body></html>
