@@ -1,0 +1,12 @@
+{
+  "name": "Magic Mouse Memories Sales",
+  "short_name": "MMM Sales",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14112b",
+  "theme_color": "#2b206e",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
