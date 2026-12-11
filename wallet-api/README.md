@@ -28,3 +28,23 @@ Run against Square's real Sandbox (connect.squareupsandbox.com) from a local ser
 
 ## Tests
 `pip install flask pytest && python3 -m pytest -q test_wallet.py` (offline, mock Square).
+
+## Product catalog and seller admin
+
+`catalog.py` adds the shop's product list and a seller-only admin page (`sales/admin.html`).
+It keeps its own database (`CATALOG_DB`, default `catalog.sqlite3`) and photo folder (`MEDIA_DIR`,
+default `media/`), separate from the wallet ledger.
+
+- Public: `GET /api/catalog` (published items only) and `GET /media/<file>` (photos of published items).
+- Sellers: `/api/admin/*`. Email + password (scrypt hashes), then a 6-digit authenticator code (TOTP),
+  required by default (`REQUIRE_2FA=yes`). Ten one-time recovery codes are issued at setup.
+  Session cookie is HttpOnly, SameSite=Strict, Secure (`COOKIE_SECURE=yes`); every change also needs the
+  CSRF token and a same-site Origin. Five wrong passwords or codes lock that account for 15 minutes.
+- Photos: JPG/PNG/WebP/GIF up to 12 MB, checked with Pillow, turned upright, shrunk to 1600 px and
+  re-saved as JPEG, which drops location and other metadata. Up to 8 per item.
+- No public sign-up. Create a seller on the server:
+  `python3 manage_admin.py invite --base https://YOUR-SITE` prints a one-time link (24 hours).
+  Also `list`, `reset-2fa EMAIL`, `disable EMAIL`, `enable EMAIL`.
+- `SERVE_STATIC=../sales` makes the same server host the sales app, so admin and shop share one origin.
+
+Tests: `python3 -m pytest -q` (wallet + catalog).

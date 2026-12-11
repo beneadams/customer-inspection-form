@@ -2,3 +2,6 @@ __pycache__/
 .pytest_cache/
 *.sqlite3
 .env
+media/
+*.sqlite3-wal
+*.sqlite3-shm

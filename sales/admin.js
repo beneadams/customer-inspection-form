@@ -1,0 +1,291 @@
+/* MMM Sales seller admin. Talks only to its own server (same origin); every
+   permission is checked on the server, this page just shows the screens. */
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL = {preorder:'Preorder', regular:'For sale', clearance:'Closet clearance', news:'News'};
+const ST = {published:'Live in the shop', draft:'Draft', archived:'Archived'};
+let me = null, csrf = '', items = [], filter = 'all', cur = null, curType = 'preorder', dirty = false, mfaRecovery = false;
+
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function msg(sel, text, kind='bad'){ $(sel).innerHTML = text ? `<div class="msg ${kind}" role="alert">${esc(text)}</div>` : '' }
+
+async function api(path, {method='GET', body, form} = {}) {
+  const h = {};
+  if (csrf) h['X-CSRF-Token'] = csrf;
+  if (body !== undefined) h['Content-Type'] = 'application/json';
+  let r;
+  try {
+    r = await fetch(path, {method, headers: h, credentials: 'same-origin', cache: 'no-store',
+      body: form || (body !== undefined ? JSON.stringify(body) : undefined)});
+  } catch (e) { throw Object.assign(new Error("Can't reach the server. Check your connection."), {status: 0}); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const e = Object.assign(new Error(j.error || ('Something went wrong (' + r.status + ')')), {status: r.status, data: j});
+    if (r.status === 401 && !['/api/admin/me', '/api/admin/login', '/api/admin/login/verify', '/api/admin/2fa/confirm', '/api/admin/password', '/api/admin/2fa/recovery-codes'].includes(path)) { me = null; csrf = ''; route(); }
+    throw e;
+  }
+  return j;
+}
+
+function setMe(j){ me = j; csrf = j.csrf || csrf; }
+
+/* ---------- screens ---------- */
+const SCREENS = ['s-login','s-mfa','s-setup','s-enroll','s-codes','s-list','s-edit','s-acct'];
+function screen(id, sub){
+  $('#boot').hidden = true;
+  SCREENS.forEach(s => $('#'+s).hidden = s !== id);
+  $('#bar-list').hidden = id !== 's-list';
+  $('#bar-edit').hidden = id !== 's-edit';
+  $('#acct-btn').hidden = !(me && me.stage === 'full') || id === 's-acct';
+  $('#hdr-sub').textContent = sub || 'Seller admin';
+  scrollTo(0, 0);
+}
+
+async function route(){
+  const setup = new URLSearchParams(location.hash.slice(1)).get('setup');
+  if (setup) { sessionStorage.setItem('mmm-setup', setup); history.replaceState(null, '', location.pathname); }
+  if (!me) { try { setMe(await api('/api/admin/me')); } catch (e) { me = null; } }
+  if (!me && sessionStorage.getItem('mmm-setup')) return screen('s-setup', 'Create account');
+  if (!me) return screen('s-login', 'Sign in');
+  if (me.stage === 'mfa') { setMfaMode(false); screen('s-mfa', 'Sign in'); setTimeout(()=>$('#m-code').focus(), 50); return; }
+  if (me.stage === 'enroll') return startEnroll();
+  showList();
+}
+
+/* ---------- sign in ---------- */
+$('#f-login').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#l-msg', '');
+  const email = $('#l-email').value.trim(), password = $('#l-pass').value;
+  if (!email || !password) return msg('#l-msg', 'Enter your email and password.');
+  const b = e.submitter || $('#f-login .btn'); b.disabled = true;
+  try { setMe(await api('/api/admin/login', {method:'POST', body:{email, password}})); $('#l-pass').value = ''; route(); }
+  catch (x) { msg('#l-msg', x.message); }
+  finally { b.disabled = false; }
+});
+
+function setMfaMode(rec){
+  mfaRecovery = rec; const i = $('#m-code');
+  i.value = ''; i.className = rec ? '' : 'code'; i.maxLength = rec ? 11 : 6;
+  i.inputMode = rec ? 'text' : 'numeric'; i.autocomplete = rec ? 'off' : 'one-time-code';
+  i.placeholder = rec ? 'xxxxx-xxxxx' : '';
+  $('#m-label').firstChild.textContent = rec ? 'Recovery code' : '6-digit code';
+  $('#m-toggle').textContent = rec ? 'Use my authenticator app instead' : 'Lost your phone? Use a recovery code';
+}
+$('#m-toggle').addEventListener('click', () => { setMfaMode(!mfaRecovery); msg('#m-msg',''); $('#m-code').focus(); });
+$('#m-cancel').addEventListener('click', async () => { await api('/api/admin/logout', {method:'POST'}).catch(()=>{}); me = null; csrf=''; route(); });
+$('#m-code').addEventListener('input', e => { if (!mfaRecovery && /^\d{6}$/.test(e.target.value)) $('#f-mfa').requestSubmit(); });
+$('#f-mfa').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#m-msg', '');
+  const code = $('#m-code').value.trim();
+  if (!code) return msg('#m-msg', mfaRecovery ? 'Type one of your recovery codes.' : 'Type the 6-digit code.');
+  try {
+    const j = await api('/api/admin/login/verify', {method:'POST', body:{code}});
+    setMe(j);
+    if (j.usedRecoveryCode) toast(`Signed in. ${j.recoveryCodesLeft} recovery codes left.`);
+    route();
+  } catch (x) { msg('#m-msg', x.message); $('#m-code').select(); }
+});
+
+/* ---------- account setup from a one-time link ---------- */
+$('#f-setup').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#u-msg', '');
+  const name = $('#u-name').value.trim(), email = $('#u-email').value.trim(), password = $('#u-pass').value;
+  if (!name || !email) return msg('#u-msg', 'Enter your name and email.');
+  if (password.length < 10) return msg('#u-msg', 'Use at least 10 characters for the password.');
+  if (password !== $('#u-pass2').value) return msg('#u-msg', "The two passwords don't match.");
+  try {
+    setMe(await api('/api/admin/setup', {method:'POST', body:{token: sessionStorage.getItem('mmm-setup'), name, email, password}}));
+    sessionStorage.removeItem('mmm-setup'); $('#u-pass').value = $('#u-pass2').value = '';
+    route();
+  } catch (x) {
+    msg('#u-msg', x.message);
+    if (/used up or expired/.test(x.message)) sessionStorage.removeItem('mmm-setup');
+  }
+});
+
+/* ---------- two-step enrolment ---------- */
+async function startEnroll(){
+  screen('s-enroll', 'Two-step sign-in'); msg('#e-msg', '');
+  $('#e-qr').innerHTML = ''; $('#e-secret').textContent = 'Loading…';
+  try {
+    const j = await api('/api/admin/2fa/setup', {method:'POST'});
+    if (j.qrSvg) $('#e-qr').innerHTML = j.qrSvg; else $('#e-qr').hidden = true;
+    $('#e-secret').textContent = j.secret.replace(/(.{4})/g, '$1 ').trim();
+    $('#e-secret').dataset.raw = j.secret;
+    $('#e-open').href = j.uri;
+  } catch (x) { msg('#e-msg', x.message); }
+}
+$('#e-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#e-secret').dataset.raw || ''); toast('Setup key copied'); } catch (e) { toast('Press and hold the key to copy it'); } });
+$('#e-code').addEventListener('input', e => { if (/^\d{6}$/.test(e.target.value)) $('#f-enroll').requestSubmit(); });
+$('#f-enroll').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#e-msg', '');
+  try {
+    const j = await api('/api/admin/2fa/confirm', {method:'POST', body:{code: $('#e-code').value}});
+    setMe(j); $('#e-code').value = '';
+    showCodes(j.recoveryCodes);
+  } catch (x) { msg('#e-msg', x.message); $('#e-code').select(); }
+});
+function showCodes(codes){
+  $('#c-list').innerHTML = codes.map(c => `<span>${esc(c)}</span>`).join('');
+  $('#c-list').dataset.raw = codes.join('\n');
+  $('#c-ok').checked = false; $('#c-done').disabled = true;
+  screen('s-codes', 'Recovery codes');
+}
+$('#c-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#c-list').dataset.raw); toast('Copied'); } catch (e) { toast('Press and hold a code to copy it'); } });
+$('#c-ok').addEventListener('change', e => $('#c-done').disabled = !e.target.checked);
+$('#c-done').addEventListener('click', () => { $('#c-list').innerHTML = ''; $('#c-list').dataset.raw = ''; showList(); });
+
+/* ---------- product list ---------- */
+const money = c => c == null ? '' : '$' + (c / 100).toFixed(2);
+async function showList(){
+  screen('s-list', 'Your items');
+  try { items = (await api('/api/admin/products?archived=1')).items; } catch (x) { $('#p-list').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; return; }
+  renderList();
+}
+function renderList(){
+  const live = items.filter(i => i.status === 'published').length, drafts = items.filter(i => i.status === 'draft').length;
+  $('#p-sum').textContent = `${live} live in the shop · ${drafts} draft${drafts === 1 ? '' : 's'}`;
+  const list = items.filter(i => filter === 'all' ? i.status !== 'archived' : i.status === filter);
+  $('#p-list').innerHTML = list.length ? list.map(i => `<button type="button" class="prod" data-id="${esc(i.id)}">
+    <div class="thumb" ${i.images[0] ? `style="background-image:url('${esc(i.images[0].url)}')"` : ''}>${i.images[0] ? '' : '&#128247;'}</div>
+    <div class="info"><b>${esc(i.title)}</b><small><span class="pill p-${esc(i.type)}">${esc(LBL[i.type])}</span> ${i.images.length} photo${i.images.length === 1 ? '' : 's'}</small>
+    <span class="st st-${esc(i.status)}">${esc(ST[i.status])}</span></div>
+    <div class="price">${esc(money(i.priceCents))}</div></button>`).join('')
+    : `<div class="empty">${filter === 'all' ? 'Nothing here yet. Tap <b>Add an item</b> to post your first one.' : 'Nothing in this list.'}</div>`;
+  $$('.prod').forEach(b => b.addEventListener('click', () => openEditor(items.find(i => i.id === b.dataset.id))));
+}
+$('#p-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $$('#p-tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderList(); });
+$('#p-new').addEventListener('click', () => openEditor(null));
+
+/* ---------- editor ---------- */
+function setType(t){ curType = t; $$('#ed-types .type').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); $('#ed-closes-l').hidden = t !== 'preorder'; }
+$('#ed-types').addEventListener('click', e => { const b = e.target.closest('.type'); if (b) { setType(b.dataset.t); dirty = true; } });
+$('#f-edit').addEventListener('input', () => dirty = true);
+
+function openEditor(p){
+  cur = p; dirty = false; msg('#ed-msg', '');
+  $('#ed-title').textContent = p ? 'Edit item' : 'New item';
+  $('#ed-name').value = p ? p.title : '';
+  $('#ed-price').value = p && p.priceCents != null ? (p.priceCents / 100).toFixed(2) : '';
+  $('#ed-pnote').value = p ? p.priceNote : '';
+  $('#ed-desc').value = p ? p.text : '';
+  $('#ed-opts').value = p ? p.options : '';
+  $('#ed-qty').value = p && p.qty != null ? p.qty : '';
+  $('#ed-closes').value = p && p.closes ? p.closes : '';
+  setType(p ? p.type : 'preorder');
+  renderState(); renderPhotos();
+  screen('s-edit', p ? 'Edit item' : 'New item');
+  if (!p) setTimeout(() => $('#ed-name').focus(), 50);
+}
+function renderState(){
+  const s = cur ? cur.status : null;
+  $('#ed-state').textContent = s ? ST[s] : 'Not saved yet';
+  $('#ed-state').className = 'st' + (s ? ' st-' + s : '');
+  $('#ed-state-hint').textContent = s === 'published' ? 'Customers can see this in the shop now. Changes show as soon as you save.' : s === 'archived' ? 'Hidden from the shop. Publish it again any time.' : 'Drafts are only visible to sellers.';
+  $('#ed-archive').hidden = !cur || s === 'archived';
+  $('#ed-save').textContent = s === 'published' ? 'Unpublish' : 'Save draft';
+  $('#ed-publish').textContent = s === 'published' ? 'Save changes' : 'Publish';
+  $('#ed-sub').textContent = s === 'published' ? 'This item is live in the shop.' : 'Fill this in, then publish it to the shop.';
+}
+function formData(){
+  return {type: curType, title: $('#ed-name').value.trim(), price: $('#ed-price').value.trim(), priceNote: $('#ed-pnote').value.trim(),
+    description: $('#ed-desc').value.trim(), options: $('#ed-opts').value.trim(), qty: $('#ed-qty').value.trim(),
+    closes: curType === 'preorder' ? $('#ed-closes').value : ''};
+}
+async function save(status, {quiet} = {}){
+  msg('#ed-msg', '');
+  const d = formData(); d.status = status;
+  if (!d.title) { msg('#ed-msg', 'Give the item a name.'); $('#ed-name').focus(); return null; }
+  try {
+    cur = cur ? await api('/api/admin/products/' + encodeURIComponent(cur.id), {method:'PATCH', body:d})
+              : await api('/api/admin/products', {method:'POST', body:d});
+    dirty = false; renderState(); upsert(cur);
+    if (!quiet) toast(status === 'published' ? 'Live in the shop' : status === 'archived' ? 'Archived' : 'Saved as a draft');
+    return cur;
+  } catch (x) { msg('#ed-msg', x.message); return null; }
+}
+function upsert(p){ const i = items.findIndex(x => x.id === p.id); if (i >= 0) items[i] = p; else items.unshift(p); }
+$('#ed-publish').addEventListener('click', async e => { e.target.disabled = true; const ok = await save('published'); e.target.disabled = false; if (ok) showList(); });
+$('#ed-save').addEventListener('click', async e => { e.target.disabled = true; await save('draft'); e.target.disabled = false; });
+$('#ed-archive').addEventListener('click', async () => { if (!confirm('Hide this item from the shop? You can publish it again later.')) return; if (await save('archived')) showList(); });
+$('#ed-back').addEventListener('click', () => { if (dirty && !confirm('Leave without saving your changes?')) return; showList(); });
+
+/* ---------- photos ---------- */
+let uploading = 0;
+function renderPhotos(){
+  const imgs = cur ? cur.images : [];
+  let h = imgs.map((im, n) => `<div class="ph" style="background-image:url('${esc(im.url)}')">
+     <button type="button" class="x" data-del="${esc(im.id)}" aria-label="Remove photo">&times;</button>
+     ${n ? `<button type="button" class="mv" data-first="${esc(im.id)}" aria-label="Make cover photo">&#9733;</button>` : '<span class="cover">COVER</span>'}</div>`).join('');
+  for (let i = 0; i < uploading; i++) h += '<div class="ph busy">Uploading…</div>';
+  if (imgs.length + uploading < 8) h += `<label class="addph"><div><span>+</span>Add photos</div><input type="file" id="ed-file" accept="image/jpeg,image/png,image/webp,image/*" multiple></label>`;
+  $('#ed-photos').innerHTML = h;
+  const f = $('#ed-file'); if (f) f.addEventListener('change', e => addPhotos([...e.target.files]));
+  $$('#ed-photos [data-del]').forEach(b => b.addEventListener('click', () => removePhoto(b.dataset.del)));
+  $$('#ed-photos [data-first]').forEach(b => b.addEventListener('click', () => makeCover(b.dataset.first)));
+}
+// Shrink big phone photos before upload so it's quick on mobile data. The server checks and re-saves them anyway.
+async function shrink(file){
+  try {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5e6 || !window.createImageBitmap) return file;
+    const bmp = await createImageBitmap(file, {imageOrientation: 'from-image'});
+    const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+    return blob && blob.size < file.size ? new File([blob], 'photo.jpg', {type: 'image/jpeg'}) : file;
+  } catch (e) { return file; }
+}
+async function addPhotos(files){
+  msg('#ed-msg', '');
+  if (!files.length) return;
+  if (!cur) { if (!$('#ed-name').value.trim()) { msg('#ed-msg', 'Give the item a name first, then add photos.'); $('#ed-name').focus(); renderPhotos(); return; }
+    if (!await save('draft', {quiet: true})) { renderPhotos(); return; } toast('Saved as a draft'); }
+  const room = 8 - cur.images.length; files = files.slice(0, room);
+  uploading = files.length; renderPhotos();
+  for (const f of files) {
+    const fd = new FormData(); fd.append('photo', await shrink(f));
+    try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/images`, {method:'POST', form: fd}); cur.images = j.images; upsert(cur); }
+    catch (x) { msg('#ed-msg', (f.name ? f.name + ': ' : '') + x.message); }
+    uploading--; renderPhotos();
+  }
+}
+async function removePhoto(id){
+  if (!confirm('Remove this photo?')) return;
+  try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/images/${encodeURIComponent(id)}`, {method:'DELETE'}); cur.images = j.images; upsert(cur); renderPhotos(); }
+  catch (x) { msg('#ed-msg', x.message); }
+}
+async function makeCover(id){
+  const ids = [id, ...cur.images.map(i => i.id).filter(x => x !== id)];
+  try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/images/order`, {method:'POST', body:{ids}}); cur.images = j.images; upsert(cur); renderPhotos(); }
+  catch (x) { msg('#ed-msg', x.message); }
+}
+
+/* ---------- account ---------- */
+$('#acct-btn').addEventListener('click', () => {
+  $('#a-who').textContent = `Signed in as ${me.name} (${me.email})`;
+  $('#a-2fa').textContent = me.twoFactor ? `On. ${me.recoveryCodesLeft} unused recovery code${me.recoveryCodesLeft === 1 ? '' : 's'} left.` : 'Off.';
+  $('#f-rc').hidden = !me.twoFactor;
+  msg('#a-rc-msg', ''); msg('#a-pw-msg', '');
+  screen('s-acct', 'Account');
+});
+$('#a-back').addEventListener('click', showList);
+$('#f-rc').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#a-rc-msg', '');
+  try { const j = await api('/api/admin/2fa/recovery-codes', {method:'POST', body:{code: $('#a-code').value}}); $('#a-code').value = ''; me.recoveryCodesLeft = j.recoveryCodes.length; showCodes(j.recoveryCodes); }
+  catch (x) { msg('#a-rc-msg', x.message); }
+});
+$('#f-pw').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#a-pw-msg', '');
+  try { await api('/api/admin/password', {method:'POST', body:{current: $('#a-cur').value, new: $('#a-new').value}}); $('#a-cur').value = $('#a-new').value = ''; msg('#a-pw-msg', 'Password changed. Other devices were signed out.', 'ok'); }
+  catch (x) { msg('#a-pw-msg', x.message); }
+});
+$('#a-out').addEventListener('click', async () => { await api('/api/admin/logout', {method:'POST'}).catch(()=>{}); me = null; csrf = ''; route(); });
+
+window.addEventListener('beforeunload', e => { if (dirty && !$('#s-edit').hidden) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('hashchange', () => { if (/setup=/.test(location.hash)) { me = null; route(); } });
+route();
+})();

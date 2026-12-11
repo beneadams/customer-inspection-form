@@ -2,3 +2,4 @@ wallet-api/*.sqlite3
 wallet-api/.env
 __pycache__/
 .pytest_cache/
+backups/

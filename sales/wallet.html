@@ -2,62 +2,92 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My credit · Magic Mouse Memories</title>
+<title>Add funds · Magic Mouse Memories</title>
 <meta name="theme-color" content="#2b206e">
 <link rel="icon" href="favicon-64.png?v=3" type="image/png">
 <style>
-:root{--bg:#14112b;--card:#231f4a;--card2:#2c2759;--ink:#f4f1ff;--muted:#a9a3cf;--line:#3b3570;--brand:#d63384;--brand2:#7b5cff;--ok:#2fbf71;--warn:#ffb020;--bad:#ff5d6c;--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans)}
-header{padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:linear-gradient(180deg,#2b206e,#241b5c);display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:50%;background:url(icon-192.png) center/cover}header h1{font-size:18px;margin:0}header small{color:var(--muted);font-size:12.5px;display:block}
-header a{margin-left:auto;color:#fff;font-size:14px}
+:root{--bg:#14112b;--bg2:#1b1739;--card:#231f4a;--card2:#2c2759;--ink:#f4f1ff;--muted:#a9a3cf;--line:#3b3570;--brand:#d63384;--brand2:#7b5cff;--ok:#2fbf71;--warn:#ffb020;--bad:#ff5d6c;--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans)}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,#2b206e,rgba(43,32,110,.95));backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.logo{width:38px;height:38px;border-radius:50%;flex:none;background:url(icon-192.png) center/cover}header>div:nth-child(2){min-width:0}header h1{font-size:17px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{color:var(--muted);font-size:12.5px;display:block}
+header a{margin-left:auto;color:#fff;font:600 14px var(--sans);white-space:nowrap;flex:none;text-decoration:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}
 main{max-width:560px;margin:0 auto;padding:16px}
-.test{background:#3a2b00;border:1px solid var(--warn);color:#ffe1a0;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+h2{font-size:23px;margin:4px 2px 2px}.sub{color:var(--muted);margin:0 2px 16px;font-size:14.5px}
+.test{display:flex;gap:10px;align-items:flex-start;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.55);color:#ffe1a0;border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:16px}
+.test b{flex:none;background:var(--warn);color:#1a1300;border-radius:6px;padding:1px 7px;font-size:11.5px;letter-spacing:.04em;margin-top:1px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
-.card h3{margin:0 0 10px;font-size:16px}
-.bal{display:flex;gap:12px}.bal div{flex:1;background:var(--card2);border-radius:14px;padding:12px}
-.bal b{display:block;font-size:26px}.bal small{color:var(--muted)}
-label{display:block;font-size:14px;color:var(--muted);margin:8px 0}
-input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#191538;color:var(--ink);font-size:16px}
-.amts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.amts button{flex:1;min-width:70px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:16px}
-.amts button.on{background:var(--brand2);border-color:var(--brand2)}
-.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}.check input{width:22px;height:22px;flex:none;margin:2px 0 0}
-.btn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-size:17px;font-weight:600;margin-top:8px}
-.btn:disabled{opacity:.45}.btn.ghost{background:transparent;border:1px solid var(--line)}
-ul.terms{margin:6px 0 10px 18px;padding:0;font-size:14px;color:var(--muted)}
-.msg{padding:10px 12px;border-radius:12px;margin-top:10px;font-size:14.5px}.msg.ok{background:rgba(47,191,113,.15);color:#8ff0bb}.msg.bad{background:rgba(255,93,108,.15);color:#ffb3ba}.msg.wait{background:rgba(255,176,32,.12);color:#ffd27e}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.row small{color:var(--muted);display:block}
-.pill{font-size:12px;padding:2px 8px;border-radius:9px;background:var(--card2)}.p-COMPLETED{background:rgba(47,191,113,.2)}.p-PENDING{background:rgba(255,176,32,.2)}.p-FAILED{background:rgba(255,93,108,.2)}
+.card h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px}
+.lead{margin:0 0 10px;color:var(--muted);font-size:14px}
+.num{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--brand2),var(--brand));display:inline-grid;place-items:center;font-size:13px;flex:none}
+.hero{background:linear-gradient(140deg,#3a2b8f,#5b2a7e 60%,#7c2464);border:0;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.hero h3{font-size:15px;font-weight:600;color:#e6defc}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bal div{background:rgba(10,8,30,.28);border-radius:14px;padding:12px 14px}
+.bal b{display:block;font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:2px}.bal small{color:#d7cff5;font-size:13px}
+.bal div:last-child b{color:#ffd27e}
+.hero p{font-size:13px;color:#dcd3fa;margin:12px 2px 0}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 0}
+input{display:block;width:100%;margin-top:6px;padding:12px 13px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:16px var(--sans);outline:none}
+input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(123,92,255,.25)}
+.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px;margin-top:3px}.money input{padding-left:28px;font-variant-numeric:tabular-nums}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 2px}.amts button{padding:13px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:700 17px var(--sans);font-variant-numeric:tabular-nums;cursor:pointer}
+.amts button.on{background:linear-gradient(135deg,var(--brand2),var(--brand));border-color:transparent}
+.terms{list-style:none;margin:6px 0 4px;padding:0;font-size:14px;color:#d2cdef}
+.terms li{position:relative;padding:9px 0 9px 26px;border-top:1px solid var(--line)}.terms li:first-child{border-top:0}
+.terms li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--brand2)}
+.draft{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:auto;white-space:nowrap}
+.check{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:15px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;cursor:pointer}.check input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--brand)}
+.summary{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;margin:2px 0 4px}.summary span{color:var(--muted)}.summary b{text-align:right;font-variant-numeric:tabular-nums}
+.summary .total{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;color:var(--ink);font-weight:700}.summary .total+b{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-size:19px}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;font:700 17px var(--sans);margin-top:14px;cursor:pointer;box-shadow:0 8px 22px rgba(214,51,132,.3)}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:default}.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;font-size:15px;padding:12px}
+.fine{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0}
+.msg{padding:11px 13px;border-radius:12px;margin-top:12px;font-size:14.5px}.msg.ok{background:rgba(47,191,113,.13);border:1px solid rgba(47,191,113,.5);color:#8ff0bb}.msg.bad{background:rgba(255,93,108,.13);border:1px solid rgba(255,93,108,.55);color:#ffb3ba}.msg.wait{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.5);color:#ffd27e}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px;font-variant-numeric:tabular-nums}.row:first-child{border-top:0}.row small{color:var(--muted);display:block}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--card2)}.p-COMPLETED{background:rgba(47,191,113,.2);color:#8ff0bb}.p-PENDING{background:rgba(255,176,32,.18);color:#ffd27e}.p-FAILED{background:rgba(255,93,108,.2);color:#ffb3ba}
 [hidden]{display:none!important}
+@media (max-width:360px){.amts{grid-template-columns:repeat(2,1fr)}.bal b{font-size:23px}}
 </style></head><body>
-<header><div class="logo"></div><div><h1>Magic Mouse Memories</h1><small>My store credit</small></div><a href="./">Back to app</a></header>
+<header><div class="logo" aria-hidden="true"></div><div><h1>Magic Mouse Memories</h1><small>Store credit</small></div><a href="./">Back to app</a></header>
 <main>
-<div class="test" id="testbar">Test mode. This page talks to Square's sandbox: no real bank is charged and no real money moves.</div>
+<div class="test" id="testbar"><b>TEST</b><span>This page talks to Square's sandbox. No real bank is charged and no real money moves.</span></div>
 <div class="msg bad" id="noserver" hidden>The credit server isn't connected. Open this page with <code>?api=</code> and the server address.</div>
 
-<div class="card" id="join" hidden><h3>Set up your credit account</h3>
+<div id="join" hidden>
+<h2>Set up store credit</h2><p class="sub">Add money once, then use it for items, preorders and shipping.</p>
+<div class="card"><h3>Your details</h3>
 <label>Your name<input id="j-name" autocomplete="name"></label>
 <label>Email<input id="j-email" type="email" autocomplete="email"></label>
-<button class="btn" id="j-go" type="button">Continue</button></div>
+<button class="btn" id="j-go" type="button">Continue</button></div></div>
 
 <div id="acct" hidden>
-<div class="card"><h3 id="hello">Your credit</h3>
+<div class="card hero"><h3 id="hello">Your credit</h3>
 <div class="bal"><div><small>Ready to spend</small><b id="avail">$0.00</b></div><div><small>On the way</small><b id="pending">$0.00</b></div></div>
-<p style="font-size:13.5px;color:var(--muted);margin:10px 0 0">Bank transfers usually take a few business days. Money that's on the way can't be used until the bank transfer clears.</p></div>
+<p>Bank transfers usually take a few business days. Money on the way can be spent once the transfer clears.</p></div>
 
-<div class="card"><h3>Add funds from your bank</h3>
+<h2>Add funds</h2><p class="sub">From your bank account, in three steps.</p>
+
+<div class="card"><h3><span class="num">1</span>Choose an amount</h3>
 <div class="amts" id="amts"><button type="button" data-c="2500">$25</button><button type="button" data-c="5000">$50</button><button type="button" data-c="10000">$100</button><button type="button" data-c="20000">$200</button></div>
-<label>Or another amount<input id="amt" inputmode="decimal" placeholder="0.00"></label>
-<label>Name on the bank account<input id="holder" autocomplete="name"></label>
-<div style="font-size:14px;margin-top:6px"><b>How store credit works</b> (draft wording)</div>
+<label>Or type another amount<div class="money"><span>$</span><input id="amt" inputmode="decimal" placeholder="0.00"></div></label></div>
+
+<div class="card"><h3><span class="num">2</span>Your bank account</h3>
+<p class="lead">You'll sign in to your bank securely through Square. We never see your bank login.</p>
+<label>Name on the bank account<input id="holder" autocomplete="name"></label></div>
+
+<div class="card"><h3><span class="num">3</span>How store credit works <span class="draft">DRAFT</span></h3>
 <ul class="terms">
 <li>Credit can be used only for Magic Mouse Memories items, preorders and shipping, online or at markets.</li>
 <li>Funds show as "On the way" until your bank transfer clears, and can't be spent before then.</li>
 <li>If a preorder or shipping costs less than what was held, the difference goes back to your credit.</li>
 <li>You can ask for unused credit to be refunded to the bank account it came from.</li>
 <li>Store credit is not a bank account and earns no interest.</li></ul>
-<label class="check"><input type="checkbox" id="agree"> I've read how store credit works and agree.</label>
+<label class="check"><input type="checkbox" id="agree"> <span>I've read how store credit works and agree.</span></label></div>
+
+<div class="card"><h3>Review</h3>
+<div class="summary"><span>Amount</span><b id="sum-amt">Choose an amount</b><span>From</span><b>Your bank account</b><span>Spendable</span><b>When the transfer clears</b></div>
 <button class="btn" id="pay" type="button" disabled>Connect bank and add funds</button>
+<p class="fine" id="pay-hint">Choose an amount, add the account name and agree to continue.</p>
 <div id="status"></div></div>
 
 <div class="card"><h3>Activity</h3><div id="activity"><small style="color:var(--muted)">Nothing yet.</small></div>
@@ -106,4 +136,14 @@ $('#pay').onclick=async()=>{pending_cents=cents;$('#pay').disabled=true;show('',
  s.onload=async()=>{try{payments=Square.payments(conf.applicationId,conf.locationId);ach=await payments.ach({redirectURI:location.origin+location.pathname,transactionId:crypto.randomUUID()});ach.addEventListener('ontokenization',onToken);ready()}catch(e){show('Square bank payments could not start: '+e.message,'bad')}};
  document.head.appendChild(s);
  if(window._w&&window._w.pendingCents>0)poll()})();
+</script>
+<script>
+// Review line: shows the amount picked and what's still missing. Display only; the checks above decide.
+(()=>{const q=s=>document.querySelector(s);
+function upd(){const on=q('#amts button.on'),t=q('#amt').value.trim();const c=t?Math.round(parseFloat(t)*100):on?+on.dataset.c:0;
+ q('#sum-amt').textContent=c>0?'$'+(c/100).toFixed(2):'Choose an amount';
+ const miss=[];if(!(c>0))miss.push('choose an amount');if(!q('#holder').value.trim())miss.push('add the account name');if(!q('#agree').checked)miss.push('agree to the terms');
+ q('#pay-hint').textContent=miss.length?'To continue, '+miss.join(', ')+'.':'Next, Square opens your bank sign-in.';}
+['input','change','click'].forEach(e=>document.addEventListener(e,()=>setTimeout(upd,0)));upd();})();
 </script></body></html>
+

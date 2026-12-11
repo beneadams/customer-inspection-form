@@ -63,7 +63,10 @@ input[aria-invalid=true]{border-color:var(--bad)}
 .errors ul{margin:4px 0 0;padding-left:20px}.errors[hidden]{display:none}
 .feed .post{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;position:relative}
 .post h4{margin:8px 0 4px;font-size:18px}.post p{margin:0;color:#dcd7f5}.post .meta{display:flex;justify-content:space-between;align-items:center}
-.post .price{font-weight:800;font-size:18px}.post time{color:var(--muted);font-size:12.5px}
+.post .price{font-weight:800;font-size:18px}
+.pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -4px 4px;padding:0 4px}.pics img{flex:none;width:100%;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;scroll-snap-align:start;background:var(--card2)}.pics img+img{width:86%}
+.post .desc{white-space:pre-line}.post .opts{margin-top:8px;font-size:14.5px;color:var(--muted)}.post .opts b{color:#dcd7f5}
+.buyline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.buyline small{color:var(--muted);font-size:13px;text-align:right}.post time{color:var(--muted);font-size:12.5px}
 .post.new::after{content:"NEW";position:absolute;top:14px;right:14px;font:800 11px var(--sans);letter-spacing:.08em;color:#1a1300;background:var(--warn);padding:3px 7px;border-radius:6px}
 .post.new .meta time{margin-right:46px}
 .notify{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(123,92,255,.25),rgba(214,51,132,.25));border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
@@ -100,6 +103,7 @@ nav .dot{top:0;right:calc(50% - 26px)}
 <div class="a2hs" id="a2hs" hidden><p><b>Add to Home Screen</b>Opens full screen, with no address bar, like a real app.</p><a class="go" id="a2hs-go" href="install.html">Show me how</a><button class="no" id="a2hs-no" type="button" aria-label="Hide this">&times;</button></div>
 <div class="notify" id="notify-card"><p><b>Get notified</b>We'll alert you when a new preorder or closet item is posted.</p><button class="btn sm" id="notify-btn" type="button">Turn on</button></div>
 <div class="feed" id="feed"><div class="empty">Loading…</div></div>
+<p class="hint" style="text-align:center;margin-top:18px"><a href="admin.html" style="color:var(--muted)">Seller sign-in</a></p>
 </section>
 
 <!-- NEW SALE -->
@@ -197,14 +201,19 @@ const SEEN='mmm-seen',ITEMS='mmm-items-cache';
 let feed=[],seen=JSON.parse(localStorage.getItem(SEEN)||'null');
 function fmtDate(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([], {month:'short',day:'numeric'})+' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 function renderFeed(){const f=$('#feed');if(!feed.length){f.innerHTML='<div class="empty">Nothing posted yet. Check back soon.</div>';return}
-f.innerHTML=feed.map(i=>`<article class="post${seen&&!seen.includes(i.id)?' new':''}"><div class="meta"><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><time>${esc(fmtDate(i.posted))}</time></div><h4>${esc(i.title)}</h4>${i.text?`<p>${esc(i.text)}</p>`:''}${i.price?`<p class="price" style="margin-top:8px">${esc(i.price)}</p>`:''}</article>`).join('')}
+f.innerHTML=feed.map(i=>`<article class="post${seen&&!seen.includes(i.id)?' new':''}"><div class="meta"><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><time>${esc(fmtDate(i.posted))}</time></div>${(i.images||[]).length?`<div class="pics">${i.images.map((m,n)=>`<img src="${esc(API+m.url)}" alt="${esc(i.title)}${n?' photo '+(n+1):''}" loading="lazy" ${m.width?`width="${+m.width}" height="${+m.height}"`:''}>`).join('')}</div>`:''}<h4>${esc(i.title)}</h4>${i.text?`<p class="desc">${esc(i.text)}</p>`:''}${i.options?`<p class="opts"><b>Options:</b> ${esc(i.options)}</p>`:''}${i.price||i.closes||i.qty!=null?`<div class="buyline">${i.price?`<span class="price">${esc(i.price)}</span>`:'<span></span>'}<small>${i.closes?'Preorders close '+esc(new Date(i.closes+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})):''}${i.closes&&i.qty!=null?' · ':''}${i.qty!=null?(+i.qty?esc(i.qty)+' available':'Sold out'):''}</small></div>`:''}</article>`).join('')}
 function unseen(){return seen?feed.filter(i=>!seen.includes(i.id)):[]}
 function badge(){const n=unseen().length;[$('#bell-dot'),$('#nav-dot')].forEach(d=>{d.hidden=!n;d.textContent=n})}
 function saveSeen(ids){seen=ids;localStorage.setItem(SEEN,JSON.stringify(ids));if('caches' in window)caches.open('mmm-seen').then(c=>c.put('seen',new Response(JSON.stringify(ids)))).catch(()=>{})}
 function markSeen(){if(!$('#v-shop').hidden&&document.visibilityState==='visible'&&feed.length){saveSeen([...new Set([...(seen||[]),...feed.map(i=>i.id)])]);badge();setTimeout(renderFeed,4000)}}
 async function notify(i){const title=(i.type==='preorder'?'New preorder':i.type==='clearance'?'Closet clearance':'Magic Mouse Memories')+': '+i.title;
  try{if(Notification.permission==='granted'){const r=await navigator.serviceWorker?.ready;if(r)r.showNotification(title,{body:i.text||'',icon:'icon-192.png',tag:i.id,data:{url:'./#shop'}});else new Notification(title,{body:i.text||''})}}catch(e){}}
-async function loadFeed(){let d;try{const r=await fetch('items.json?t='+Date.now(),{cache:'no-store'});d=await r.json();localStorage.setItem(ITEMS,JSON.stringify(d))}catch(e){d=JSON.parse(localStorage.getItem(ITEMS)||'{"items":[]}')}
+// Products added in Seller admin come from the shared server (/api/catalog); items.json still works as a fallback.
+const API=(localStorage.getItem('mmm-api')||'').replace(/\/$/,'');
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function loadFeed(){let d;try{const [cat,old]=await Promise.allSettled([getJSON(API+'/api/catalog'),getJSON('items.json?t='+Date.now())]);
+ if(cat.status!=='fulfilled'&&old.status!=='fulfilled')throw new Error('offline');
+ d={items:[...(cat.status==='fulfilled'?cat.value.items||[]:[]),...(old.status==='fulfilled'?old.value.items||[]:[])]};localStorage.setItem(ITEMS,JSON.stringify(d))}catch(e){d=JSON.parse(localStorage.getItem(ITEMS)||'{"items":[]}')}
  feed=(d.items||[]).slice().sort((a,b)=>String(b.posted).localeCompare(String(a.posted)));
  if(seen===null){saveSeen(feed.map(i=>i.id))}else{const fresh=unseen();const notified=JSON.parse(localStorage.getItem('mmm-notified')||'[]');const todo=fresh.filter(i=>!notified.includes(i.id));
   if(todo.length){toast(todo.length===1?'New: '+todo[0].title:todo.length+' new items posted');todo.slice(0,3).forEach(notify);localStorage.setItem('mmm-notified',JSON.stringify([...notified,...todo.map(i=>i.id)]))}}

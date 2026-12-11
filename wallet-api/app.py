@@ -399,5 +399,11 @@ def square_webhook():
     return jsonify(ok=True)
 
 
+# Product catalog + seller admin (separate database), and optionally the sales app itself.
+import catalog  # noqa: E402
+
+catalog.init_app(app, static_dir=cfg("SERVE_STATIC"))
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(cfg("PORT", "5005")))
