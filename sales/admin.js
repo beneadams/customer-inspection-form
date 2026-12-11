@@ -33,7 +33,7 @@ async function api(path, {method='GET', body, form} = {}) {
 function setMe(j){ me = j; csrf = j.csrf || csrf; }
 
 /* ---------- screens ---------- */
-const SCREENS = ['s-login','s-mfa','s-setup','s-enroll','s-codes','s-list','s-pay','s-edit','s-acct'];
+const SCREENS = ['s-login','s-mfa','s-setup','s-enroll','s-codes','s-list','s-pay','s-bank','s-edit','s-acct'];
 function screen(id, sub){
   $('#boot').hidden = true;
   SCREENS.forEach(s => $('#'+s).hidden = s !== id);
@@ -303,7 +303,8 @@ async function showPay(){
   loadZelle();
 }
 $$('.go-pay').forEach(b => b.addEventListener('click', showPay));
-$('#z-items').addEventListener('click', showList);
+$$('.go-items').forEach(b => b.addEventListener('click', showList));
+$$('.go-bank').forEach(b => b.addEventListener('click', showBank));
 
 async function searchCustomers(){
   const q = $('#z-q').value.trim();
@@ -359,7 +360,7 @@ async function loadZelle(){
       <div class="meta">${p.reference ? 'Confirmation # ' + esc(p.reference) + ' · ' : 'No confirmation # · '}${p.senderName ? 'From ' + esc(p.senderName) + ' · ' : ''}Logged ${esc(when(p.reportedAt))} by ${esc(p.reportedBy)}</div>
       ${p.note ? `<div class="meta">${esc(p.note)}</div>` : ''}
       ${p.decidedAt ? `<div class="meta">${p.status === 'received' ? 'Checked and marked received' : 'Marked not received'} ${esc(when(p.decidedAt))} by ${esc(p.decidedBy)}${p.decisionNote ? ': ' + esc(p.decisionNote) : ''}</div>` : ''}
-      ${p.status === 'pending' ? `<div class="acts"><button class="btn ghost z-no" type="button">Not received</button><button class="btn z-yes" type="button">Mark received</button></div>` : ''}
+      ${p.status === 'pending' ? `<div class="z-matches"><div class="matches"><div class="meta" style="margin:0">Looking in the test bank feed…</div></div></div><div class="acts"><button class="btn ghost z-no" type="button">Not received</button><button class="btn ghost z-yes" type="button">Mark received</button></div>` : ''}
     </div>`).join('')
     : `<div class="empty">${zStatus === 'pending' ? 'No Zelle payments waiting to be checked.' : 'Nothing in this list yet.'}</div>`;
     $$('#z-list .zrow').forEach(row => {
@@ -368,10 +369,11 @@ async function loadZelle(){
       if (yes) yes.addEventListener('click', () => markReceived(p, yes));
       if (no) no.addEventListener('click', () => markNotReceived(p, no));
     });
+    if (zStatus === 'pending' && j.payments.length) autoMatch(j.payments);
   } catch (x) { $('#z-list').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; }
 }
-async function markReceived(p, b){
-  if (!confirm(`Did ${usd(p.amountCents)} from ${p.senderName || p.customerName}${p.reference ? ' (confirmation # ' + p.reference + ')' : ''} show up in your bank or Zelle app?\n\nTapping OK adds ${usd(p.amountCents)} to ${p.customerName}'s balance, and they can spend it right away.`)) return;
+async function markReceived(p, b, checked){
+  if (!checked && !confirm(`Did ${usd(p.amountCents)} from ${p.senderName || p.customerName}${p.reference ? ' (confirmation # ' + p.reference + ')' : ''} show up in your bank or Zelle app?\n\nTapping OK adds ${usd(p.amountCents)} to ${p.customerName}'s balance, and they can spend it right away.`)) return;
   b.disabled = true;
   try {
     const j = await api(`/api/admin/zelle/${encodeURIComponent(p.id)}/received`, {method:'POST', body:{confirm: true, amountCents: p.amountCents}});
@@ -386,6 +388,130 @@ async function markNotReceived(p, b){
   try { await api(`/api/admin/zelle/${encodeURIComponent(p.id)}/not-received`, {method:'POST', body:{reason}}); toast('Marked not received. Nothing was added.'); }
   catch (x) { toast(x.message); }
   loadZelle();
+}
+
+/* ---------- bank feed (Plaid Sandbox, read-only: never adds credit) ---------- */
+const txDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString([], {month:'short', day:'numeric'}) : '';
+const agoS = t => t ? when(t) : 'never';
+let bBusy = false;
+function txRow(t, extra=''){
+  return `<div class="tx"><div style="min-width:0"><div class="nm">${esc(t.name || t.merchant || 'Deposit')}</div>
+    <small>${esc(txDate(t.date))}${t.pending ? ' · still pending at the bank' : ''}${t.merchant && t.name && t.merchant !== t.name ? ' · ' + esc(t.merchant) : ''}</small>${extra}</div>
+    <div class="amt">+${usd(t.amountCents)}</div></div>`;
+}
+async function showBank(){
+  screen('s-bank', 'Bank feed (test)');
+  refreshZelleCount();
+  msg('#b-msg', '');
+  await loadBank();
+}
+async function loadBank(){
+  let st;
+  try { st = await api('/api/admin/plaid/status'); }
+  catch (x) { $('#b-conn').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; $('#b-list').innerHTML = ''; return; }
+  if (!st.configured) {
+    $('#b-conn').innerHTML = `<h3>Not set up on the server</h3><p class="lead">The Plaid test keys aren't on this server, so the bank feed can't run.</p>`;
+    $('#b-list').innerHTML = ''; return;
+  }
+  const items = st.items || [];
+  if (!items.length) {
+    $('#b-conn').innerHTML = `<h3>No test bank linked yet</h3>
+      <p class="lead">Tap below to link Plaid's fake test bank. It comes with made-up transactions so you can see how the feed works. Your real bank isn't touched.</p>
+      <button class="btn" type="button" id="b-add">Link the test bank</button>`;
+    $('#b-add').addEventListener('click', addTestBank);
+    $('#b-list').innerHTML = `<div class="empty">Link the test bank to see money coming in.</div>`;
+    return;
+  }
+  $('#b-conn').innerHTML = items.map(i => `<h3>${esc(i.institution || 'Test bank')}</h3>
+      <p class="lead">${i.transactions} transaction${i.transactions === 1 ? '' : 's'} pulled · last checked ${esc(agoS(i.lastSync))}</p>`).join('') +
+    `<div class="row"><button class="btn sm" type="button" id="b-sync">Pull new transactions</button><button class="btn sm ghost" type="button" id="b-remove">Unlink test bank</button></div>`;
+  $('#b-sync').addEventListener('click', syncBank);
+  $('#b-remove').addEventListener('click', () => removeTestBank(items));
+  await loadIncoming();
+}
+async function loadIncoming(){
+  try {
+    const j = await api('/api/admin/plaid/incoming?days=30');
+    $('#b-list').innerHTML = j.transactions.length ? j.transactions.map(t => txRow(t,
+      `<button class="use" type="button" data-id="${esc(t.id)}">Practice: log a Zelle entry for this</button>`)).join('')
+      + `<p class="hint">These are fake test-bank deposits. "Practice" fills in the Zelle form with this amount so you can try a match. It only fills the form; nothing is logged until you tap Log as pending.</p>`
+      : `<div class="empty">No money in yet. Tap <b>Pull new transactions</b>. Right after linking, Plaid can take a minute to get the test transactions ready.</div>`;
+    $$('#b-list .use').forEach(b => b.addEventListener('click', () => practiceZelle(j.transactions.find(t => t.id === b.dataset.id))));
+  } catch (x) { $('#b-list').innerHTML = `<div class="msg bad">${esc(x.message)}</div>`; }
+}
+async function addTestBank(e){
+  if (bBusy) return; bBusy = true; e.target.disabled = true; e.target.textContent = 'Linking the test bank…';
+  try {
+    await api('/api/admin/plaid/sandbox-item', {method:'POST', body:{}});
+    toast('Test bank linked. Pulling its transactions…');
+    await doSync(true);
+  } catch (x) { msg('#b-msg', x.message); }
+  finally { bBusy = false; }
+  loadBank();
+}
+async function doSync(quiet){
+  const j = await api('/api/admin/plaid/sync', {method:'POST', body:{}});
+  const errs = j.results.filter(r => r.error);
+  const added = j.results.reduce((n, r) => n + (r.added || 0), 0);
+  if (errs.length) {
+    const notReady = errs.some(r => r.error === 'PRODUCT_NOT_READY');
+    msg('#b-msg', notReady ? 'Plaid is still getting the test transactions ready. Try Pull new transactions again in a minute.' : 'Plaid said: ' + errs.map(r => r.error).join(', '), notReady ? 'info' : 'bad');
+  } else if (!quiet || added) { msg('#b-msg', added ? `Pulled ${added} new transaction${added === 1 ? '' : 's'} from the test bank.` : 'No new transactions.', 'ok'); }
+  else if (!added) { msg('#b-msg', 'Plaid can take a minute to get the test transactions ready. Tap Pull new transactions shortly.', 'info'); }
+}
+async function syncBank(e){
+  if (bBusy) return; bBusy = true; e.target.disabled = true; e.target.textContent = 'Pulling…';
+  try { await doSync(false); } catch (x) { msg('#b-msg', x.message); }
+  finally { bBusy = false; }
+  loadBank();
+}
+async function removeTestBank(items){
+  if (!confirm('Unlink the test bank? Its fake transactions will be cleared from this page. No store credit or Zelle entries change.')) return;
+  try {
+    for (const i of items) await api(`/api/admin/plaid/items/${encodeURIComponent(i.itemId)}/remove`, {method:'POST', body:{}});
+    msg('#b-msg', 'Test bank unlinked.', 'ok');
+  } catch (x) { msg('#b-msg', x.message); }
+  loadBank();
+}
+function practiceZelle(t){
+  showPay();
+  $('#z-amt').value = (t.amountCents / 100).toFixed(2);
+  $('#z-sender').value = (t.name || t.merchant || '').slice(0, 80);
+  $('#z-note').value = 'Practice match with test bank';
+  msg('#z-msg', 'Filled in from a fake test-bank deposit. Pick a customer (try Test Customer), then Log as pending. The new entry will show its bank match with a box to tick.', 'info');
+  setTimeout(() => $('#z-q').focus(), 60);
+}
+let lastAutoSync = 0;
+async function autoMatch(payments){
+  const boxes = () => $$('#z-list .zrow').filter(r => r.querySelector('.z-matches'));
+  let st;
+  try { st = await api('/api/admin/plaid/status'); } catch (x) { st = null; }
+  if (!st || !st.configured || !(st.items || []).length) {
+    boxes().forEach(r => r.querySelector('.z-matches').innerHTML = `<div class="matches"><div class="meta" style="margin:0">No bank feed linked, so there's nothing to match against. Check your bank yourself.</div></div>`);
+    return;
+  }
+  // Pull fresh transactions in the background (read-only), at most once a minute.
+  if (Date.now() - lastAutoSync > 60000) { lastAutoSync = Date.now(); try { await api('/api/admin/plaid/sync', {method:'POST', body:{}}); } catch (x) {} }
+  for (const row of boxes()) {
+    const p = payments.find(x => x.id === row.dataset.id); if (!p) continue;
+    const box = row.querySelector('.z-matches');
+    try {
+      const m = (await api(`/api/admin/zelle/${encodeURIComponent(p.id)}/bank-matches`)).matches;
+      renderMatch(p, m, box, row);
+    } catch (x) { box.innerHTML = `<div class="matches"><div class="meta" style="margin:0">${esc(x.message)}</div></div>`; }
+  }
+}
+function renderMatch(p, m, box, row){
+  if (!m.length) { box.innerHTML = `<div class="matches"><div class="meta" style="margin:0">No ${usd(p.amountCents)} deposit found in the test bank feed yet.</div></div>`; return; }
+  const best = m[0], more = m.length - 1;
+  box.innerHTML = `<div class="matches"><div class="meta" style="margin:0 0 6px"><b>Found in the bank feed</b> <span class="zpill">Test bank · fake data</span></div>
+    ${txRow(best, `<div>${best.reasons.map(r => `<span class="reason">${esc(r)}</span>`).join('')}</div>`)}
+    ${more ? `<div class="meta" style="margin:0 0 4px">${more} other deposit${more === 1 ? '' : 's'} with the same amount. Make sure this is the right one.</div>` : ''}
+    <label class="check"><input type="checkbox" class="z-ok"> <span>Yes, this deposit is ${esc(p.customerName)}'s payment. Add ${usd(p.amountCents)} to their balance.</span></label>
+    <button class="btn z-approve" type="button" disabled>Approve ${usd(p.amountCents)}</button></div>`;
+  const ok = box.querySelector('.z-ok'), ap = box.querySelector('.z-approve');
+  ok.addEventListener('change', () => { ap.disabled = !ok.checked; });
+  ap.addEventListener('click', () => { if (ok.checked) markReceived(p, ap, true); });
 }
 
 window.addEventListener('beforeunload', e => { if (dirty && !$('#s-edit').hidden) { e.preventDefault(); e.returnValue = ''; } });

@@ -76,7 +76,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#1b1640;padding:12px 18px;border-radius:999px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .status-line{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px;margin:0 0 14px}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px;margin:0 0 14px}
 .nav button{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:10px 6px;font:700 14.5px var(--sans);cursor:pointer}
 .nav button[aria-current=page]{background:#fff;color:var(--lav-ink,#4f3a9a);box-shadow:0 2px 10px rgba(119,89,196,.15)}
 .nav .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--peach,#fae9e6);color:var(--peach-ink,#8a4b14);font-size:12px;line-height:20px}
@@ -92,6 +92,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 .cust small{display:block;color:var(--muted);font-size:12.5px}
 .cust.on{border-color:#b9a6ea;background:var(--lav-soft,#efe9fb);box-shadow:0 0 0 3px rgba(119,89,196,.15)}
 #z-picked{margin-top:8px}
+.sandbox{background:#fff4d6;border:1px solid #f2c46b;color:#6b4a00;border-radius:12px;padding:11px 13px;font-size:14px;margin:0 0 12px}
+.sandbox b{color:#5a3d00}
+.tx{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.tx .nm{font-weight:700;word-break:break-word}.tx small{display:block;color:var(--muted);font-size:12.5px}
+.tx .amt{font:800 16px var(--round,var(--sans));font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mint-ink,#1e6a4f)}
+.tx .use{margin-top:6px;border:1px solid var(--line);background:var(--card2);color:var(--lav-ink,#4f3a9a);border-radius:10px;padding:5px 10px;font:600 12.5px var(--sans);cursor:pointer}
+.matches{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.matches .tx{margin-bottom:6px;background:var(--bg2)}
+.reason{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:999px;background:var(--lav-soft,#efe9fb);color:var(--lav-ink,#4f3a9a);font-size:11.5px;font-weight:700}
+.z-approve{margin-top:8px}
 @media (max-width:380px){.types{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
@@ -164,7 +174,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 
 <!-- PRODUCT LIST -->
 <section id="s-list" hidden>
-<nav class="nav" aria-label="Seller sections"><button type="button" aria-current="page">Items</button><button type="button" class="go-pay">Zelle payments<span class="cnt z-count" hidden></span></button></nav>
+<nav class="nav" aria-label="Seller sections"><button type="button" aria-current="page">Items</button><button type="button" class="go-pay">Zelle<span class="cnt z-count" hidden></span></button><button type="button" class="go-bank">Bank feed</button></nav>
 <div class="status-line"><h2>Your items</h2></div><p class="sub" id="p-sum">Everything you post shows in the shop once it's published.</p>
 <div class="tabs" id="p-tabs"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="published" aria-pressed="false">Live</button><button type="button" data-f="draft" aria-pressed="false">Drafts</button><button type="button" data-f="archived" aria-pressed="false">Archived</button></div>
 <div id="p-list"><div class="empty">Loading…</div></div>
@@ -172,11 +182,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 
 <!-- ZELLE PAYMENTS (manual) -->
 <section id="s-pay" hidden>
-<nav class="nav" aria-label="Seller sections"><button type="button" id="z-items">Items</button><button type="button" aria-current="page">Zelle payments<span class="cnt z-count" hidden></span></button></nav>
+<nav class="nav" aria-label="Seller sections"><button type="button" class="go-items">Items</button><button type="button" aria-current="page">Zelle<span class="cnt z-count" hidden></span></button><button type="button" class="go-bank">Bank feed</button></nav>
 <h2>Zelle payments</h2>
 <p class="sub">When a customer says they sent you money by Zelle, log it here. It shows on their account as <b>pending</b> and can't be spent until you check your bank or Zelle app and mark it received.</p>
 <div class="msg info" id="z-test" hidden><b>Practice mode.</b> Store credit is still in test mode, so these balances are for practice, not real store credit.</div>
-<div class="msg info">MMM Sales isn't connected to Zelle or your bank. It can't see payments or check them for you. You confirm each one yourself.</div>
+<div class="msg info">Your real bank isn't connected. The <b>Bank feed</b> tab only shows Plaid's fake test bank, so it can't confirm real Zelle payments yet. You check your bank and confirm each one yourself.</div>
 
 <form class="card" id="f-zelle" novalidate style="margin-top:14px">
 <h3><span class="num">1</span>Who sent it?</h3>
@@ -194,6 +204,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 
 <div class="tabs" id="z-tabs"><button type="button" data-s="pending" aria-pressed="true">Pending</button><button type="button" data-s="received" aria-pressed="false">Received</button><button type="button" data-s="not_received" aria-pressed="false">Not received</button></div>
 <div id="z-list"><div class="empty">Loading…</div></div>
+</section>
+
+<!-- BANK FEED (Plaid Sandbox, read-only) -->
+<section id="s-bank" hidden>
+<nav class="nav" aria-label="Seller sections"><button type="button" class="go-items">Items</button><button type="button" class="go-pay">Zelle<span class="cnt z-count" hidden></span></button><button type="button" aria-current="page">Bank feed</button></nav>
+<h2>Bank feed</h2>
+<div class="sandbox" role="note"><b>Test bank only.</b> This uses Plaid's fake "First Platypus Bank." None of it is your real bank or real money. It never adds store credit and never marks a Zelle payment received.</div>
+<p class="sub">Money coming in to the bank shows here. On the Zelle tab, each pending payment automatically shows the deposit that matches it. You tick the box and tap <b>Approve</b> to add the money. Nothing is added without you.</p>
+<div id="b-msg"></div>
+<div class="card" id="b-conn"><div class="empty">Loading…</div></div>
+<div class="status-line"><h3 style="margin:6px 2px">Money in, last 30 days</h3></div>
+<div id="b-list"></div>
 </section>
 
 <!-- PRODUCT EDITOR -->
@@ -247,5 +269,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <div class="bar" id="bar-list" hidden><div class="in"><button class="btn" type="button" id="p-new">+ Add an item</button></div></div>
 <div class="bar" id="bar-edit" hidden><div class="in"><button class="btn ghost" type="button" id="ed-save">Save draft</button><button class="btn" type="button" id="ed-publish">Publish</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=2"></script>
+<script src="admin.js?v=3"></script>
 </body></html>
