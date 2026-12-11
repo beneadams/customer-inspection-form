@@ -801,6 +801,6 @@ def init_app(app, static_dir=None):
         @app.get("/sales/<path:p>")
         def _sales(p="index.html"):
             resp = send_from_directory(static_dir, p)
-            if p.endswith((".html", ".js", ".json")):
+            if p.endswith((".html", ".js", ".json", ".css")):
                 resp.headers["Cache-Control"] = "no-cache"
             return resp

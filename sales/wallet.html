@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Add funds · Magic Mouse Memories</title>
-<meta name="theme-color" content="#2b206e">
+<meta name="theme-color" content="#e6dbf7">
 <link rel="icon" href="favicon-64.png?v=3" type="image/png">
 <style>
 :root{--bg:#14112b;--bg2:#1b1739;--card:#231f4a;--card2:#2c2759;--ink:#f4f1ff;--muted:#a9a3cf;--line:#3b3570;--brand:#d63384;--brand2:#7b5cff;--ok:#2fbf71;--warn:#ffb020;--bad:#ff5d6c;--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
@@ -47,7 +47,9 @@ input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(123,92,255,.25)
 .pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--card2)}.p-COMPLETED{background:rgba(47,191,113,.2);color:#8ff0bb}.p-PENDING{background:rgba(255,176,32,.18);color:#ffd27e}.p-FAILED{background:rgba(255,93,108,.2);color:#ffb3ba}
 [hidden]{display:none!important}
 @media (max-width:360px){.amts{grid-template-columns:repeat(2,1fr)}.bal b{font-size:23px}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="theme.css?v=1">
+</head><body>
 <header><div class="logo" aria-hidden="true"></div><div><h1>Magic Mouse Memories</h1><small>Store credit</small></div><a href="./">Back to app</a></header>
 <main>
 <div class="test" id="testbar"><b>TEST</b><span>This page talks to Square's sandbox. No real bank is charged and no real money moves.</span></div>
@@ -98,7 +100,7 @@ input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(123,92,255,.25)
 const $=s=>document.querySelector(s);
 const q=new URLSearchParams(location.search);
 if(q.get('api')){localStorage.setItem('mmm-wallet-api',q.get('api').replace(/\/$/,''));history.replaceState(null,'',location.pathname)}
-const API=localStorage.getItem('mmm-wallet-api')||(location.hostname==='localhost'||location.hostname==='127.0.0.1'?'http://localhost:5005':'');
+const API=localStorage.getItem('mmm-wallet-api')||(location.hostname==='localhost'||location.hostname==='127.0.0.1'?'http://localhost:5005':(location.hostname.endsWith('.pythonanywhere.com')?location.origin:''));
 const TOK='mmm-wallet-token';
 let conf,ach,payments,cents=0;
 const money=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toFixed(2);

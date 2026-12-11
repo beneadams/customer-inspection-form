@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Magic Mouse Memories Sales</title>
-<meta name="theme-color" content="#2b206e">
+<meta name="theme-color" content="#e6dbf7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MMM Sales">
 <link rel="manifest" href="manifest.json?v=3">
 <link rel="icon" href="favicon-64.png?v=3" type="image/png">
@@ -92,7 +92,9 @@ nav .dot{top:0;right:calc(50% - 26px)}
 @media (max-width:360px){.types{grid-template-columns:1fr}.item,.ihead{grid-template-columns:1fr 50px 80px 30px}}
 @media print{body{background:#fff;color:#000;padding:0}header,nav,main,.toast{display:none!important}#print{display:block;font:11pt/1.4 Georgia,serif;color:#000;padding:0 6mm}
 #print h1{font-size:18pt;margin:0}#print table{width:100%;border-collapse:collapse;margin:8px 0}#print td,#print th{border-bottom:1px solid #ccc;padding:4px;text-align:left}#print .r{text-align:right}#print img{width:260px;border-bottom:1px solid #000}#print .box{border:1px solid #999;padding:6px 10px;margin:8px 0}}
-</style></head>
+</style>
+<link rel="stylesheet" href="theme.css?v=1">
+</head>
 <body>
 <header><div class="logo" aria-hidden="true"></div><div><h1>Magic Mouse Memories</h1><small id="hdr-sub">New items</small></div>
 <button class="bell" id="bell" type="button" aria-label="Notifications">&#128276;<span class="dot" id="bell-dot" hidden></span></button></header>
@@ -161,7 +163,7 @@ nav .dot{top:0;right:calc(50% - 26px)}
 <button class="btn ghost" type="button" id="save-print">Save and print / PDF</button>
 <button class="btn ghost" type="button" id="new-sale">Start a new sale</button>
 <p class="hint" style="text-align:center">Sales are saved only on this phone. Nothing is sent anywhere.</p>
-<p class="hint" style="text-align:center"><a href="install.html" style="color:#ffd1e8">How to add this app to your Home Screen</a></p>
+<p class="hint" style="text-align:center"><a href="install.html" style="color:var(--lav-ink)">How to add this app to your Home Screen</a></p>
 </form>
 </section>
 
@@ -302,7 +304,7 @@ function renderSales(){const all=getSales(),list=filt==='open'?all.filter(s=>s.t
  $('#f-all').style.borderColor=filt==='all'?'var(--brand)':'';$('#f-open').style.borderColor=filt==='open'?'var(--brand)':'';
  const credit=all.reduce((s,x)=>s+(x.credit||0),0),open=all.filter(s=>s.type==='preorder'&&s.total==null).length;
  $('#sales-sum').textContent=`${all.length} saved on this phone · ${open} open preorder${open===1?'':'s'} · ${money(credit)} in credits owed`;
- $('#sales').innerHTML=list.length?list.map(s=>`<div class="sale" data-id="${esc(s.id)}"><div class="who"><b>${esc(s.name)}</b><small><span class="pill p-${s.type}">${LBL[s.type]}</span> ${esc(new Date(s.created).toLocaleDateString([], {month:'short',day:'numeric'}))} · ${esc(s.items.map(i=>i.name).filter(Boolean).join(', '))}</small></div><div class="amt">${s.type==='preorder'?money(s.fee||0):s.total!=null?money(s.total):''}${s.credit?`<small style="color:#8ff0bb">credit ${money(s.credit)}</small>`:s.due?`<small style="color:#ffd27e">due ${money(s.due)}</small>`:s.type==='preorder'&&s.total==null?'<small style="color:var(--muted)">cost TBD</small>':''}</div></div>`).join(''):`<div class="empty">${filt==='open'?'No open preorders.':'No sales yet. Tap New sale to start.'}</div>`;
+ $('#sales').innerHTML=list.length?list.map(s=>`<div class="sale" data-id="${esc(s.id)}"><div class="who"><b>${esc(s.name)}</b><small><span class="pill p-${s.type}">${LBL[s.type]}</span> ${esc(new Date(s.created).toLocaleDateString([], {month:'short',day:'numeric'}))} · ${esc(s.items.map(i=>i.name).filter(Boolean).join(', '))}</small></div><div class="amt">${s.type==='preorder'?money(s.fee||0):s.total!=null?money(s.total):''}${s.credit?`<small class="credit">credit ${money(s.credit)}</small>`:s.due?`<small class="due">due ${money(s.due)}</small>`:s.type==='preorder'&&s.total==null?'<small style="color:var(--muted)">cost TBD</small>':''}</div></div>`).join(''):`<div class="empty">${filt==='open'?'No open preorders.':'No sales yet. Tap New sale to start.'}</div>`;
  $$('.sale').forEach(el=>el.onclick=()=>{const r=getSales().find(s=>s.id===el.dataset.id);if(r)load(r)})}
 $('#export').onclick=()=>{const all=getSales();if(!all.length){toast('No sales to export');return}const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const head=['Sale','Date','Type','Name','Phone','Email','Items','Packaging','Packaging charge','Order total','Flat fee','Credit back','Balance due','Charged today','Card last 4','Square Receipt ID','Seller','Notes'];
