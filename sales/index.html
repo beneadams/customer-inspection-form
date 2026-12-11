@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="MMM Sales">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--bg:#14112b;--bg2:#1d1940;--card:#231f4a;--card2:#2c2759;--ink:#f4f1ff;--muted:#a9a3cf;--line:#3b3570;--brand:#d63384;--brand2:#7b5cff;--ok:#2fbf71;--warn:#ffb020;--bad:#ff5d6c;--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -81,6 +81,10 @@ nav .dot{top:0;right:calc(50% - 26px)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#1b1640;padding:12px 18px;border-radius:999px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
+.a2hs{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(186,225,255,.16),rgba(255,209,232,.16));border:1px solid rgba(255,209,232,.35);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.a2hs[hidden]{display:none}.a2hs p{margin:0;font-size:14px;flex:1;color:#e8e4ff}.a2hs b{display:block;font-size:15.5px;color:#fff}
+.a2hs .go{flex:none;display:inline-block;padding:10px 14px;border-radius:12px;background:#ffd1e8;color:#3a1631;font:700 14px var(--sans);text-decoration:none;border:0;cursor:pointer;min-height:44px}
+.a2hs .no{flex:none;border:0;background:none;color:var(--muted);font-size:20px;width:36px;height:44px;cursor:pointer}
 #print{display:none}
 @media (max-width:360px){.types{grid-template-columns:1fr}.item,.ihead{grid-template-columns:1fr 50px 80px 30px}}
 @media print{body{background:#fff;color:#000;padding:0}header,nav,main,.toast{display:none!important}#print{display:block;font:11pt/1.4 Georgia,serif;color:#000;padding:0 6mm}
@@ -93,6 +97,7 @@ nav .dot{top:0;right:calc(50% - 26px)}
 <!-- SHOP / NEW ITEMS -->
 <section class="view" id="v-shop">
 <h2>What's new</h2><p class="sub">Preorders and closet clearance items, newest first.</p>
+<div class="a2hs" id="a2hs" hidden><p><b>Add to Home Screen</b>Opens full screen, with no address bar, like a real app.</p><a class="go" id="a2hs-go" href="install.html">Show me how</a><button class="no" id="a2hs-no" type="button" aria-label="Hide this">&times;</button></div>
 <div class="notify" id="notify-card"><p><b>Get notified</b>We'll alert you when a new preorder or closet item is posted.</p><button class="btn sm" id="notify-btn" type="button">Turn on</button></div>
 <div class="feed" id="feed"><div class="empty">Loading…</div></div>
 </section>
@@ -152,6 +157,7 @@ nav .dot{top:0;right:calc(50% - 26px)}
 <button class="btn ghost" type="button" id="save-print">Save and print / PDF</button>
 <button class="btn ghost" type="button" id="new-sale">Start a new sale</button>
 <p class="hint" style="text-align:center">Sales are saved only on this phone. Nothing is sent anywhere.</p>
+<p class="hint" style="text-align:center"><a href="install.html" style="color:#ffd1e8">How to add this app to your Home Screen</a></p>
 </form>
 </section>
 
@@ -293,6 +299,16 @@ $('#export').onclick=()=>{const all=getSales();if(!all.length){toast('No sales t
  const head=['Sale','Date','Type','Name','Phone','Email','Items','Packaging','Packaging charge','Order total','Flat fee','Credit back','Balance due','Charged today','Card last 4','Square Receipt ID','Seller','Notes'];
  const rows=all.map(s=>[s.id,s.created,LBL[s.type],s.name,s.phone,s.email,s.items.map(i=>`${i.qty} x ${i.name}${i.price!=null?' @ '+i.price.toFixed(2):''}`).join('; '),s.pkg,s.pkgFee,s.total??'',s.fee??'',s.credit||'',s.due||'',s.paid??'',s.last4,s.receipt,s.seller,s.notes].map(q).join(','));
  const b=new Blob([head.map(q).join(',')+'\n'+rows.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mmm-sales-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+/* ---------- add to home screen ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let bip=null;
+function a2hsState(){$('#a2hs').hidden=standalone||localStorage.getItem('mmm-a2hs-hide')==='1'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#a2hs-go').textContent='Install';});
+$('#a2hs-go').onclick=async e=>{if(!bip)return;e.preventDefault();bip.prompt();try{const c=await bip.userChoice;if(c.outcome==='accepted'){localStorage.setItem('mmm-a2hs-hide','1');a2hsState()}}catch(x){}bip=null;$('#a2hs-go').textContent='Show me how'};
+window.addEventListener('appinstalled',()=>{localStorage.setItem('mmm-a2hs-hide','1');a2hsState()});
+$('#a2hs-no').onclick=()=>{localStorage.setItem('mmm-a2hs-hide','1');a2hsState();toast('You can still find the steps at the bottom of New sale')};
+a2hsState();
 
 /* ---------- boot ---------- */
 addItem();setType('preorder');bellState();show(location.hash.slice(1)||'shop');loadFeed();

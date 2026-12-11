@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Add to Home Screen</title>
+<meta name="theme-color" content="#2b206e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMM Sales">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#14112b;--bg2:#1d1940;--card:#231f4a;--ink:#f4f1ff;--muted:#b3aed6;--line:#3b3570;--pink:#ffd1e8;--blue:#bae1ff;--mint:#c7f2dc;--lav:#ddd3ff;--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,#2b206e,rgba(43,32,110,.94));display:flex;align-items:center;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.logo{width:34px;height:34px;border-radius:10px;background:url(icon.svg) center/cover;margin-left:auto}
+main{max-width:560px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:6px 2px 4px;line-height:1.2}
+.lede{color:#e3dfff;margin:0 2px 16px;font-size:15.5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:600 15px var(--sans);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--lav);color:#241a52;border-color:transparent}
+.panel[hidden]{display:none}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+ol.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#3a1631;font-weight:800;display:grid;place-items:center}
+ol.steps b{display:block;font-size:16.5px}
+ol.steps span{color:var(--muted);font-size:14.5px}
+ol.steps span b{display:inline;font-size:inherit;color:#fff}
+ol.steps .ic{display:inline-flex;vertical-align:-6px;width:26px;height:26px;border-radius:7px;background:#fff;color:#0a64d8;align-items:center;justify-content:center;margin:0 2px}
+ol.steps .ic svg{width:18px;height:18px}
+.note{background:rgba(186,225,255,.12);border:1px solid rgba(186,225,255,.35);border-radius:14px;padding:12px 14px;font-size:14.5px;color:#e3efff;margin:4px 0 14px}
+.install{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--mint);color:#123b27;font:700 16px var(--sans);cursor:pointer;margin:0 0 14px}
+.install[hidden]{display:none}
+.done{background:rgba(199,242,220,.14);border:1px solid rgba(199,242,220,.4);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.done[hidden]{display:none}
+figure{margin:20px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+figure img{width:100%;max-width:260px;height:auto;border-radius:22px;border:1px solid var(--line);display:block;margin:0 auto}
+figcaption{color:var(--muted);font-size:13.5px;margin-top:10px;text-align:left}
+h2{font-size:18px;margin:22px 2px 8px}
+.tip{color:var(--muted);font-size:14.5px;margin:0 2px 8px}
+</style></head>
+<body>
+<header><a class="back" href="./">&larr; Back to app</a><div class="logo" aria-hidden="true"></div></header>
+<main>
+<h1>Add the app to your Home Screen</h1>
+<p class="lede">Then open it from its icon: it fills the screen with no address bar, and it works without signal.</p>
+
+<div class="done" id="done" hidden><b>You're already in the app.</b> It's open from your Home Screen, so there's nothing more to do.</div>
+
+<div class="tabs" role="tablist" aria-label="Your phone">
+<button role="tab" id="t-ios" aria-controls="p-ios" aria-selected="true" type="button">iPhone / iPad</button>
+<button role="tab" id="t-and" aria-controls="p-and" aria-selected="false" type="button">Android</button>
+</div>
+
+<section class="panel" id="p-ios" role="tabpanel" aria-labelledby="t-ios">
+<div class="note" id="ios-safari">iPhone can't add it for you with one tap, but it only takes a few taps in <b>Safari</b>.</div>
+<ol class="steps">
+<li><div><b>Open this page in Safari</b><span>If you're in another app's browser, open the link in Safari first.</span></div></li>
+<li><div><b>Tap <span class="ic" aria-label="Share icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span> Share</b><span>On newer iPhones, tap the <b>&bull;&bull;&bull;</b> button next to the address bar first, then Share.</span></div></li>
+<li><div><b>Tap Add to Home Screen</b><span>Scroll down the list to find it. Not there? Tap Edit Actions at the bottom and add it.</span></div></li>
+<li><div><b>Leave "Open as Web App" on, then tap Add</b><span>If you see that switch, keep it green so the app opens without the address bar.</span></div></li>
+<li><div><b>Open it from the new icon</b><span>Look for MMM Sales on your Home Screen. Always open it from there, not from Safari.</span></div></li>
+</ol>
+</section>
+
+<section class="panel" id="p-and" role="tabpanel" aria-labelledby="t-and" hidden>
+<button class="install" id="install" type="button" hidden>Install the app</button>
+<ol class="steps">
+<li><div><b>Open this page in Chrome</b><span>Other browsers have a similar option in their menu.</span></div></li>
+<li><div><b>Tap the &#8942; menu</b><span>Top right of the screen.</span></div></li>
+<li><div><b>Tap Install app or Add to Home screen</b><span>Then tap Install or Add to confirm.</span></div></li>
+<li><div><b>Open it from the new icon</b><span>Look for MMM Sales on your Home Screen or in your apps list.</span></div></li>
+</ol>
+</section>
+
+<figure>
+<img src="app-screenshot.jpg" width="390" height="844" alt="Screenshot of the Magic Mouse Memories sales app filling a phone screen, with no address bar">
+<figcaption>Screenshot of the sales app at iPhone size with no browser bar around it. That's how it looks when you open it from its Home Screen icon.</figcaption>
+</figure>
+
+<h2>Good to know</h2>
+<p class="tip">On iPhone, alerts for new items only work once the app is on your Home Screen. Turn them on with the bell inside the app.</p>
+<p class="tip">To remove it, press and hold the icon, then tap Delete Bookmark or Remove.</p>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const ua=navigator.userAgent,isAndroid=/Android/i.test(ua),isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pick(w){const ios=w==='ios';$('#t-ios').setAttribute('aria-selected',ios);$('#t-and').setAttribute('aria-selected',!ios);$('#p-ios').hidden=!ios;$('#p-and').hidden=ios}
+$('#t-ios').onclick=()=>pick('ios');$('#t-and').onclick=()=>pick('and');
+pick(isAndroid?'and':'ios');
+if(standalone)$('#done').hidden=false;
+if(isIOS&&/CriOS|FxiOS|EdgiOS/.test(ua))$('#ios-safari').innerHTML='You\u2019re in another browser. Copy this link and open it in <b>Safari</b>, then follow the steps.';
+let bip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#install').hidden=false;pick('and')});
+$('#install').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(x){}bip=null;$('#install').hidden=true};
+window.addEventListener('appinstalled',()=>{$('#install').hidden=true;$('#done').hidden=false;$('#done').innerHTML='<b>Installed.</b> Open MMM Sales from your Home Screen.'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body></html>
