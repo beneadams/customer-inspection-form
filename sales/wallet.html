@@ -131,7 +131,7 @@ $('#pay').onclick=async()=>{pending_cents=cents;$('#pay').disabled=true;show('',
  try{await ach.tokenize({intent:'CHARGE',accountHolderName:$('#holder').value.trim(),amount:(cents/100).toFixed(2),currency:'USD'})}catch(e){show('Could not open the bank connection: '+e.message,'bad');$('#pay').disabled=false}};
 (async()=>{if(!API){$('#noserver').hidden=false;return}
  try{conf=await api('/api/config')}catch(e){$('#noserver').hidden=false;return}
- $('#testbar').hidden=conf.environment==='production';
+ $('#testbar').hidden=conf.environment==='production';if(conf.environment==='mock')$('#testbar span').textContent='Practice mode: not connected to a bank or Square, and no real money moves. The bank button is off.';
  await load();
  if(conf.environment==='mock'||!conf.applicationId){show('Server is in offline test mode, so the bank button is off.','wait');return}
  const s=document.createElement('script');s.src=conf.environment==='production'?'https://web.squarecdn.com/v1/square.js':'https://sandbox.web.squarecdn.com/v1/square.js';
