@@ -597,5 +597,39 @@ def admin_zelle_not_received(mid):
     return jsonify(payment=_manual_json(r), duplicate=not changed, customer=_customer_brief(r["customer_id"]))
 
 
+# ---------------------------------------------------------------- Plaid Sandbox bank feed (read-only)
+# Suggestions only: the seller still decides and taps "Mark received". Nothing here adds credit.
+import plaid_sandbox  # noqa: E402
+
+plaid_sandbox.init_app(app)
+
+
+@app.get("/api/admin/zelle/<mid>/bank-matches")
+def admin_zelle_bank_matches(mid):
+    s, e = plaid_sandbox.seller()
+    if e:
+        return e
+    r = db().execute("SELECT * FROM manual_payments WHERE id=?", (mid,)).fetchone()
+    if not r:
+        return err("Not found", 404)
+    words = {w for w in "".join(ch if ch.isalnum() else " " for ch in (r["sender_name"] or "").lower()).split()
+             if len(w) > 2}
+    out = []
+    for t in plaid_sandbox.incoming(days=30, limit=500):
+        if t["amountCents"] != r["amount_cents"]:
+            continue
+        text = (t["name"] + " " + t["merchant"]).lower()
+        key = r["reference_key"] or ""
+        reasons = ["same amount"]
+        if words and any(w in text for w in words):
+            reasons.append("sender name appears")
+        if key and key.lower() in "".join(ch for ch in text if ch.isalnum()):
+            reasons.append("confirmation number appears")
+        out.append(dict(t, reasons=reasons))
+    out.sort(key=lambda m: -len(m["reasons"]))
+    return jsonify(matches=out[:10], environment="sandbox",
+                   note="Suggestions from Sandbox test data. Check your bank yourself before marking received.")
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(cfg("PORT", "5005")))

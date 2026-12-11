@@ -48,3 +48,24 @@ default `media/`), separate from the wallet ledger.
 - `SERVE_STATIC=../sales` makes the same server host the sales app, so admin and shop share one origin.
 
 Tests: `python3 -m pytest -q` (wallet + catalog).
+
+## Plaid Sandbox bank feed (read-only, seller admin)
+
+`plaid_sandbox.py` lets a signed-in seller pull **Plaid Sandbox** test transactions so a pending Zelle entry
+can be compared with the bank feed. It never moves money and never adds store credit; the seller still taps
+"Mark received". The API host is fixed to `https://sandbox.plaid.com`; nothing talks to Plaid production.
+
+- Env (server only, never in the browser or git): `PLAID_ENV=sandbox`, `PLAID_CLIENT_ID`, `PLAID_SECRET`,
+  `PLAID_DB` (default `plaid.sqlite3`; holds Sandbox access tokens and synced transactions).
+- Seller routes (full sign-in + CSRF): `GET /api/admin/plaid/status`, `POST /api/admin/plaid/link-token`,
+  `POST /api/admin/plaid/exchange`, `POST /api/admin/plaid/sandbox-item` (Plaid test bank, no Link screen),
+  `POST /api/admin/plaid/sync`, `GET /api/admin/plaid/incoming`, `POST /api/admin/plaid/items/<id>/remove`,
+  `GET /api/admin/zelle/<id>/bank-matches` (same-amount suggestions; adds nothing).
+- `GET /api/plaid/health` (X-Staff-Key): ok / error code only.
+- CLI check against real Sandbox: `PLAID_ENV=sandbox PLAID_CLIENT_ID=... PLAID_SECRET=... python3 plaid_sandbox.py`.
+
+GitHub Actions workflow `.github/workflows/plaid-sandbox.yml` (manual "Run workflow" only, never on pull requests):
+offline tests, then the live Sandbox check with repo secrets `PLAID_CLIENT_ID` and `PLAID_SANDBOX_SECRET`,
+then, only if "deploy_keys" is ticked, writes the PLAID_* lines into the server's private env through the
+PythonAnywhere API (environment `plaid-sandbox`, secret `PA_API_TOKEN`) and reloads the site. Logs show counts
+and key names only.
