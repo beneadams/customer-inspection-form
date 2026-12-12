@@ -603,6 +603,11 @@ import plaid_sandbox  # noqa: E402
 
 plaid_sandbox.init_app(app)
 
+# Web push alerts for new items (shop) and seller-only test alerts.
+import push  # noqa: E402
+
+push.init_app(app)
+
 
 @app.get("/api/admin/zelle/<mid>/bank-matches")
 def admin_zelle_bank_matches(mid):

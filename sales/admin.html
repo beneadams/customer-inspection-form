@@ -182,7 +182,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 
 <!-- PRODUCT LIST -->
 <section id="s-list" hidden>
-<nav class="nav" aria-label="Seller sections"><button type="button" aria-current="page">Items</button><button type="button" class="go-pay">Zelle<span class="cnt z-count" hidden></span></button><button type="button" class="go-bank">Bank feed</button></nav>
+<nav class="nav" aria-label="Seller sections"><button type="button" aria-current="page">Items</button><button type="button" class="go-pay">Zelle<span class="cnt z-count" hidden></span></button><button type="button" class="go-bank">Bank feed</button><button type="button" class="go-alerts">Alerts</button></nav>
 <div class="status-line"><h2>Your items</h2></div><p class="sub" id="p-sum">Everything you post shows in the shop once it's published.</p>
 <div class="tabs" id="p-tabs"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="published" aria-pressed="false">Live</button><button type="button" data-f="draft" aria-pressed="false">Drafts</button><button type="button" data-f="archived" aria-pressed="false">Archived</button></div>
 <div id="p-list"><div class="empty">Loading…</div></div>
@@ -268,6 +268,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <section id="s-acct" hidden>
 <button class="link" type="button" id="a-back" style="padding:0 0 6px">&#8249; All items</button>
 <h2>Account</h2><p class="sub" id="a-who"></p>
+<div class="card" id="push-card"><h3>Alerts on this phone</h3>
+<p class="lead" id="push-state">Checking…</p>
+<p class="hint" id="push-how" hidden>On iPhone, alerts only work in the Home Screen app: open the shop in Safari, tap Share, then Add to Home Screen. Open MMM Sales from that icon, tap Seller sign-in at the bottom, sign in, and come back here.</p>
+<button class="btn" type="button" id="push-link">Link this phone for alerts</button>
+<button class="btn ghost" type="button" id="push-test" hidden>Send a test alert to my phone</button>
+<p class="hint">The test says "TEST: New preorder" and goes only to the phones you linked here. Customers never get it, and nothing is posted in the shop.</p>
+<div id="push-msg"></div></div>
 <div class="card"><h3>Two-step sign-in</h3><p class="lead" id="a-2fa"></p>
 <form id="f-rc" novalidate><label>To get new recovery codes, type a code from your app<input id="a-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
 <button class="btn ghost" type="submit">Make new recovery codes</button><div id="a-rc-msg"></div></form></div>
@@ -282,5 +289,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <div class="bar" id="bar-list" hidden><div class="in"><button class="btn" type="button" id="p-new">+ Add an item</button></div></div>
 <div class="bar" id="bar-edit" hidden><div class="in"><button class="btn ghost" type="button" id="ed-save">Save draft</button><button class="btn" type="button" id="ed-publish">Publish</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=4"></script>
+<script src="push-client.js?v=1"></script>
+<script src="admin.js?v=5"></script>
 </body></html>

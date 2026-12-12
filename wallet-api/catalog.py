@@ -46,6 +46,8 @@ FAIL_WINDOW = 15 * 60
 MAX_FAIL_ACCOUNT = 5
 MAX_FAIL_IP = 30
 MIN_PASSWORD = 10
+# Called with the product row when an item is published for the first time (push.py sends alerts).
+PUBLISH_HOOKS = []
 DUMMY_HASH = generate_password_hash("not-a-real-password-" + secrets.token_hex(8))
 
 
@@ -124,6 +126,16 @@ def _close(_e):
     d = g.pop("catdb", None)
     if d:
         d.close()
+
+
+def run_publish_hooks(row):
+    out = None
+    for hook in PUBLISH_HOOKS:
+        try:
+            out = hook(row) or out
+        except Exception as x:  # an alert problem must never stop a publish
+            current_app.logger.warning("publish hook failed: %s", type(x).__name__)
+    return out
 
 
 def audit(admin_id, action, ref=None):
@@ -628,7 +640,10 @@ def admin_create():
                    t, t, s["admin_id"], s["admin_id"]))
     audit(s["admin_id"], "product_created", pid)
     r = cdb().execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone()
-    return jsonify(product_json(r, admin=True)), 201
+    out = product_json(r, admin=True)
+    if r["status"] == "published":
+        out["alerted"] = run_publish_hooks(r)
+    return jsonify(out), 201
 
 
 @bp.patch("/api/admin/products/<pid>")
@@ -657,7 +672,11 @@ def admin_update(pid):
     vals += [now(), s["admin_id"], pid]
     c.execute("UPDATE products SET %s WHERE id=?" % ",".join(sets), vals)
     audit(s["admin_id"], "product_updated:" + ",".join(sorted(data)), pid)
-    return jsonify(product_json(c.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone(), admin=True))
+    r2 = c.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone()
+    out = product_json(r2, admin=True)
+    if r2["status"] == "published" and r["status"] != "published":
+        out["alerted"] = run_publish_hooks(r2)
+    return jsonify(out)
 
 
 def process_image(raw):
@@ -916,6 +935,11 @@ def init_app(app, static_dir=None):
         @app.get("/")
         def _root():
             return "", 302, {"Location": "/sales/"}
+
+        @app.get("/admin.html")
+        @app.get("/admin")
+        def _admin_root():
+            return "", 302, {"Location": "/sales/admin.html"}
 
         @app.get("/sales")
         def _sales_noslash():

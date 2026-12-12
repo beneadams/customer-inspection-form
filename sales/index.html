@@ -22,7 +22,7 @@ header h1{font-size:18px;margin:0;line-height:1.1}header small{display:block;col
 .bell{margin-left:auto;position:relative;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
 .bell.on{background:var(--brand)}
 .dot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--warn);color:#1a1300;font:700 11.5px/19px var(--sans);text-align:center}
-.dot[hidden]{display:none}
+.dot[hidden]{display:none}.notify[hidden]{display:none}
 main{max-width:640px;margin:0 auto;padding:16px}
 .view[hidden]{display:none}
 h2{font-size:24px;margin:8px 2px 4px}.sub{color:var(--muted);margin:0 2px 16px;font-size:14.5px}
@@ -184,6 +184,7 @@ nav .dot{top:0;right:calc(50% - 26px)}
 <div class="toast" id="toast"></div>
 <div id="print"></div>
 
+<script src="push-client.js?v=1"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -219,16 +220,27 @@ async function loadFeed(){let d;try{const [cat,old]=await Promise.allSettled([ge
  d={items:[...(cat.status==='fulfilled'?cat.value.items||[]:[]),...(old.status==='fulfilled'?old.value.items||[]:[])]};localStorage.setItem(ITEMS,JSON.stringify(d))}catch(e){d=JSON.parse(localStorage.getItem(ITEMS)||'{"items":[]}')}
  feed=(d.items||[]).slice().sort((a,b)=>String(b.posted).localeCompare(String(a.posted)));
  if(seen===null){saveSeen(feed.map(i=>i.id))}else{const fresh=unseen();const notified=JSON.parse(localStorage.getItem('mmm-notified')||'[]');const todo=fresh.filter(i=>!notified.includes(i.id));
-  if(todo.length){toast(todo.length===1?'New: '+todo[0].title:todo.length+' new items posted');todo.slice(0,3).forEach(notify);localStorage.setItem('mmm-notified',JSON.stringify([...notified,...todo.map(i=>i.id)]))}}
+  if(todo.length){toast(todo.length===1?'New: '+todo[0].title:todo.length+' new items posted');if(!pushOn())todo.slice(0,3).forEach(notify);localStorage.setItem('mmm-notified',JSON.stringify([...notified,...todo.map(i=>i.id)]))}}
  renderFeed();badge();if(!$('#v-shop').hidden)setTimeout(markSeen,2500)}
-function bellState(){const on=('Notification' in window)&&Notification.permission==='granted';$('#bell').classList.toggle('on',on);$('#notify-card').hidden=on;}
+// Push alerts come from the server even when the app is closed. pushOn() means this phone is signed up.
+const pushOn=()=>('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('mmm-push')==='on';
+function bellState(){const granted=('Notification' in window)&&Notification.permission==='granted';const on=pushOn()||(granted&&!(window.MMMPush&&MMMPush.supported()));$('#bell').classList.toggle('on',on);$('#notify-card').hidden=on;}
 async function enableNotify(){
- if(!('Notification' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'Add this app to your Home Screen first (Share › Add to Home Screen), then turn on alerts':'This browser can\u2019t show notifications');return}
- if(Notification.permission==='denied'){toast('Notifications are blocked. Turn them on in Settings for this app.');return}
- const p=await Notification.requestPermission();bellState();
- if(p==='granted'){toast('Alerts are on');try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('mmm-items',{minInterval:60*60*1000})}catch(e){}}}
+ const M=window.MMMPush;
+ try{
+  if(M&&M.supported()){await M.enable();bellState();toast('Alerts are on. You\u2019ll get one when a new item is posted.');return}
+  if(M&&M.why()==='home'){toast('On iPhone, add this app to your Home Screen first (Share \u203a Add to Home Screen), open it from there, then tap Turn on');return}
+  if(!('Notification' in window)){toast('This browser can\u2019t show notifications');return}
+  // Older browsers without push: alerts only while the app is open.
+  if(Notification.permission==='denied'){toast('Notifications are blocked. Turn them on in Settings for this app.');return}
+  const p=await Notification.requestPermission();bellState();if(p==='granted')toast('Alerts are on while the app is open');
+ }catch(e){bellState();
+  if(e.code==='denied')toast('Notifications are blocked. On iPhone: Settings \u203a Notifications \u203a MMM Sales \u203a Allow Notifications.');
+  else if(e.code==='home')toast('Add this app to your Home Screen first (Share \u203a Add to Home Screen), then open it from there');
+  else toast(e.message||'Couldn\u2019t turn on alerts. Try again.');}
+}
 $('#notify-btn').onclick=enableNotify;
-$('#bell').onclick=()=>{if(('Notification' in window)&&Notification.permission==='granted'){show('shop')}else enableNotify()};
+$('#bell').onclick=()=>{if(!$('#notify-card').hidden||!('Notification' in window)||Notification.permission!=='granted')enableNotify();else show('shop')};
 
 /* ---------- sale form ---------- */
 const KEY='mmm-sales';let editing=null,type='preorder';
@@ -327,6 +339,7 @@ addItem();setType('preorder');bellState();show(location.hash.slice(1)||'shop');l
 setInterval(()=>{if(document.visibilityState==='visible')loadFeed()},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadFeed()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(window.MMMPush)MMMPush.resync().then(bellState);
 })();
 </script>
 </body></html>

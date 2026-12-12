@@ -327,6 +327,54 @@ $('#acct-btn').addEventListener('click', () => {
   $('#f-rc').hidden = !me.twoFactor;
   msg('#a-rc-msg', ''); msg('#a-pw-msg', '');
   screen('s-acct', 'Account');
+  pushStatus();
+});
+
+/* ---------- phone alerts (web push) ---------- */
+function pushRender(j){
+  const M = window.MMMPush, mine = (j && j.myDevices) || [];
+  const can = M && M.supported(), granted = can && Notification.permission === 'granted';
+  let t;
+  if (!can) t = M && M.why() === 'home' ? 'This screen is in Safari, so it can’t get alerts. Use the Home Screen app.' : 'This browser can’t get alerts.';
+  else if (Notification.permission === 'denied') t = 'Alerts are blocked for this app. On iPhone: Settings › Notifications › MMM Sales › Allow Notifications, then come back.';
+  else if (mine.length) t = `Linked: ${mine.map(d => d.device + (d.lastAccepted ? ` (last test accepted ${when(d.lastAccepted)})` : '')).join(', ')}.` + (granted ? '' : ' Tap Link again on this phone to allow alerts here.');
+  else t = 'No phone linked yet.';
+  if (j && typeof j.subscribers === 'number') t += ` ${j.subscribers} device${j.subscribers === 1 ? '' : 's'} signed up for new-item alerts in all.`;
+  $('#push-state').textContent = t;
+  $('#push-how').hidden = !!can;
+  $('#push-link').hidden = !can;
+  $('#push-link').textContent = mine.length ? 'Link this phone again' : 'Link this phone for alerts';
+  $('#push-test').hidden = !mine.length;
+}
+async function pushStatus(){
+  msg('#push-msg', '');
+  try { pushRender(await api('/api/admin/push/status')); } catch (x) { pushRender(null); msg('#push-msg', x.message); }
+}
+$('#push-link').addEventListener('click', async () => {
+  msg('#push-msg', ''); const b = $('#push-link'); b.disabled = true;
+  try {
+    await MMMPush.permit();                 // must run straight from the tap on iPhone
+    const s = await MMMPush.ensure();
+    const j = await api('/api/admin/push/link', {method:'POST', body:{subscription: s.toJSON()}});
+    localStorage.setItem('mmm-push', 'on');
+    pushRender(Object.assign({}, j)); pushStatus();
+    msg('#push-msg', 'This phone is linked. Tap "Send a test alert to my phone" to try it.', 'ok');
+  } catch (x) {
+    msg('#push-msg', x.code === 'denied' ? 'Alerts weren’t allowed. On iPhone: Settings › Notifications › MMM Sales › Allow Notifications.' :
+      x.code === 'home' ? 'Open MMM Sales from your Home Screen icon to link this phone.' : x.message);
+  } finally { b.disabled = false; }
+});
+$('#push-test').addEventListener('click', async () => {
+  msg('#push-msg', ''); const b = $('#push-test'); b.disabled = true;
+  try {
+    const j = await api('/api/admin/push/test', {method:'POST', body:{}});
+    pushRender(j);
+    const n = j.results.length, ok = j.accepted;
+    const bad = j.results.filter(r => !r.accepted).map(r => r.error).filter(Boolean);
+    msg('#push-msg', ok ? `Sent. ${ok === n ? (n === 1 ? 'Your phone’s' : `All ${n} phones’`) : `${ok} of ${n} phones’`} alert service accepted it, so it should pop up in a few seconds.` + (bad.length ? ' ' + bad.join(' ') : '')
+      : 'Not sent: ' + (bad.join(' ') || 'the alert service didn’t accept it.'), ok ? 'ok' : 'bad');
+  } catch (x) { msg('#push-msg', x.message); }
+  finally { setTimeout(() => { b.disabled = false; }, 3000); }
 });
 $('#a-back').addEventListener('click', showList);
 $('#f-rc').addEventListener('submit', async e => {
@@ -360,6 +408,7 @@ async function showPay(){
 $$('.go-pay').forEach(b => b.addEventListener('click', showPay));
 $$('.go-items').forEach(b => b.addEventListener('click', showList));
 $$('.go-bank').forEach(b => b.addEventListener('click', showBank));
+$$('.go-alerts').forEach(b => b.addEventListener('click', () => $('#acct-btn').click()));
 
 async function searchCustomers(){
   const q = $('#z-q').value.trim();
