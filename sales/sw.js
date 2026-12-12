@@ -1,4 +1,4 @@
-const CACHE='mmm-sales-v8';
+const CACHE='mmm-sales-v9';
 const SHELL=['./','./index.html','./install.html','./manifest.json','./theme.css','./push-client.js','./favicon-64.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./app-screenshot.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -6,7 +6,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   // Never cache the server's live data, sign-in or photos of unpublished items.
-  if(u.pathname.startsWith('/api/')||u.pathname.startsWith('/media/'))return;
+  if(u.pathname.startsWith('/api/')||u.pathname.startsWith('/media/')||u.pathname.startsWith('/community-media/'))return;
   // Network first so updates and new items show right away; cache when offline.
   e.respondWith(fetch(e.request).then(r=>{if(r.ok&&!u.pathname.endsWith('items.json')){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})));
 });

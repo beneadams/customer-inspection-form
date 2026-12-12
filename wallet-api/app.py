@@ -678,5 +678,12 @@ def admin_zelle_bank_matches(mid):
                    note="Suggestions from Sandbox test data. Check your bank yourself before marking received.")
 
 
+# Community: upcoming items/plans with hearts and comments (signed-up customers only), private
+# questions and ideas with seller alerts, seller business links. See community.py.
+import community  # noqa: E402
+
+community.init_app(app, current_customer)
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(cfg("PORT", "5005")))
