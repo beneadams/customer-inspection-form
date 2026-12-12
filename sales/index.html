@@ -2,7 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Magic Mouse Memories Sales</title>
+<title>Magic Mouse Memories</title>
+<meta name="description" content="Magic Mouse Memories: preorders, shop items and closet finds. Get alerts when something new is posted.">
 <meta name="theme-color" content="#e6dbf7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,215 +15,219 @@
 <style>
 :root{--bg:#14112b;--bg2:#1d1940;--card:#231f4a;--card2:#2c2759;--ink:#f4f1ff;--muted:#a9a3cf;--line:#3b3570;--brand:#d63384;--brand2:#7b5cff;--ok:#2fbf71;--warn:#ffb020;--bad:#ff5d6c;--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans)}
-body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:linear-gradient(180deg,#2b206e,rgba(43,32,110,.92));backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.logo{width:38px;height:38px;border-radius:50%;flex:none;background:url(icon-192.png) center/cover}
-header h1{font-size:18px;margin:0;line-height:1.1}header small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
-.bell{margin-left:auto;position:relative;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
-.bell.on{background:var(--brand)}
+body{min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,#2b206e,rgba(43,32,110,.92));backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.logo{width:40px;height:40px;border-radius:50%;flex:none;background:url(icon-192.png) center/cover}
+header .ttl{min-width:0;flex:1}header h1{font-size:18px;margin:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{display:block;color:var(--muted);font-size:12.5px}
+.hbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;text-decoration:none;font:700 14px var(--sans)}
+.bell{flex:none;position:relative;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:19px;cursor:pointer}
 .dot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--warn);color:#1a1300;font:700 11.5px/19px var(--sans);text-align:center}
-.dot[hidden]{display:none}.notify[hidden]{display:none}
-main{max-width:640px;margin:0 auto;padding:16px}
-.view[hidden]{display:none}
-h2{font-size:24px;margin:8px 2px 4px}.sub{color:var(--muted);margin:0 2px 16px;font-size:14.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
-.card h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
-.num{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--brand2),var(--brand));display:inline-grid;place-items:center;font-size:13px;flex:none}
-label{display:block;margin:10px 0 0;font-size:14px;color:var(--muted)}
-input,select,textarea{display:block;width:100%;margin-top:6px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:16px var(--sans);min-height:46px;outline:none}
-input:focus,select:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(123,92,255,.25)}
-input[aria-invalid=true]{border-color:var(--bad)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.type{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;color:var(--ink);font:600 13.5px/1.2 var(--sans)}
-.type span{display:block;font-size:22px;margin-bottom:4px}
-.type[aria-pressed=true]{border-color:transparent;background:linear-gradient(135deg,var(--brand2),var(--brand));box-shadow:0 6px 18px rgba(214,51,132,.35)}
-.item{display:grid;grid-template-columns:1fr 62px 92px 34px;gap:6px;align-items:end;margin-top:8px}
-.item input{margin-top:0}.item .x{height:46px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
-.ihead{display:grid;grid-template-columns:1fr 62px 92px 34px;gap:6px;font-size:12px;color:var(--muted);margin-top:4px}
-.link{border:0;background:none;color:#c9b8ff;font:600 15px var(--sans);padding:10px 0 0;cursor:pointer}
-.totals{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-.totals div{display:flex;justify-content:space-between;padding:3px 0;font-variant-numeric:tabular-nums}
-.totals .big{font-size:19px;font-weight:700}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
-.p-preorder{background:rgba(123,92,255,.22);color:#cbbcff}.p-clearance{background:rgba(255,176,32,.18);color:#ffcf73}.p-regular{background:rgba(47,191,113,.18);color:#7fe0aa}.p-news{background:rgba(214,51,132,.2);color:#ff9cc9}
-.callout{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}
-.c-credit{background:rgba(47,191,113,.15);color:#8ff0bb}.c-due{background:rgba(255,176,32,.15);color:#ffd27e}.c-even{background:rgba(255,255,255,.07);color:var(--muted)}
-.terms p{margin:8px 0;font-size:14.5px;color:#dcd7f5}
-.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:12px}
-.check input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--brand)}
-.sig{background:#fff;border-radius:14px;overflow:hidden;margin-top:8px;border:2px solid transparent}
-.sig.missing{border-color:var(--bad)}
-#pad{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair}
-.sigbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 16px var(--sans);color:#fff;background:linear-gradient(135deg,var(--brand2),var(--brand));cursor:pointer;margin-top:10px;box-shadow:0 8px 22px rgba(214,51,132,.3)}
-.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
-.btn.sm{display:inline-block;width:auto;padding:9px 14px;font-size:14px;margin:0}
-.errors{background:rgba(255,93,108,.12);border:1px solid var(--bad);color:#ffc2c8;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
-.errors ul{margin:4px 0 0;padding-left:20px}.errors[hidden]{display:none}
+main{max-width:680px;margin:0 auto;padding:16px}
+section{margin-bottom:26px}
+h2{font-size:23px;margin:4px 2px 4px}.sub{color:var(--muted);margin:0 2px 14px;font-size:14.5px}
+.welcome{border-radius:24px;padding:22px 20px;margin-bottom:16px;background:linear-gradient(135deg,#d9cdf3,#f6dcea 60%,#d6f5e7);box-shadow:0 10px 26px rgba(119,89,196,.18);color:#3b2f63;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.welcome h2{font-size:26px;line-height:1.15;margin:0 0 8px;color:#3b2f63}
+.welcome p{margin:0;color:#4f4470;font-size:15.5px}
+.welcome img{width:86px;height:86px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 5px #b9a6ea}
+.cta{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;border:0;border-radius:14px;padding:12px 18px;font:700 16px var(--sans);color:#fff;background:linear-gradient(135deg,var(--brand2),var(--brand));cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;border:1px solid #d8cbf2;color:#4f3a9a;box-shadow:none}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
+.cta .btn{flex:1 1 150px}
+.notify,.a2hs{display:flex;gap:12px;align-items:center;border-radius:var(--r);padding:14px;margin-bottom:12px}
+.notify p,.a2hs p{margin:0;font-size:14px;flex:1}.notify b,.a2hs b{display:block;font-size:15.5px}
+.a2hs .go{flex:none;display:inline-block;padding:10px 14px;border-radius:12px;font:700 14px var(--sans);text-decoration:none;border:0;cursor:pointer;min-height:44px}
+.a2hs .no{flex:none;border:0;background:none;font-size:20px;width:36px;height:44px;cursor:pointer}
+.latest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}
+.mini{flex:0 0 172px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.mini .im{aspect-ratio:1;background:var(--card2) center/cover;display:grid;place-items:center;font-size:34px}
+.mini div{padding:9px 11px 11px}.mini b{display:block;font-size:14.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mini small{color:var(--muted);font-size:12.5px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 6px}
+.cats button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:9px 14px;font:700 14px var(--sans);cursor:pointer;min-height:42px}
+.cats button span{font-weight:600;opacity:.75;margin-left:4px}
+.cats button[aria-pressed=true]{background:var(--lav,#d3c6ef);color:#3b2f63;border-color:#b9a6ea}
+.search{display:block;width:100%;margin:0 0 8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:16px var(--sans);min-height:46px;outline:none}
+.catnote{font-size:13.5px;color:var(--muted);margin:2px 2px 12px}
 .feed .post{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;position:relative}
-.post h4{margin:8px 0 4px;font-size:18px}.post p{margin:0;color:#dcd7f5}.post .meta{display:flex;justify-content:space-between;align-items:center}
+.post h4{margin:8px 0 4px;font-size:18px}.post p{margin:0}.post .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .post .price{font-weight:800;font-size:18px}
-.pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -4px 4px;padding:0 4px}.pics img{flex:none;width:100%;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;scroll-snap-align:start;background:var(--card2)}.pics img+img{width:86%}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -4px 4px;padding:0 4px}.pics img{flex:none;width:100%;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;scroll-snap-align:start}.pics img+img{width:86%}
 .pvid{display:block;width:100%;max-height:420px;border-radius:14px;background:#000;margin:8px 0 4px}
-.post .desc{white-space:pre-line}.post .opts{margin-top:8px;font-size:14.5px;color:var(--muted)}.post .opts b{color:#dcd7f5}
+.post .desc{white-space:pre-line}.post .opts{margin-top:8px;font-size:14.5px;color:var(--muted)}
 .buyline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.buyline small{color:var(--muted);font-size:13px;text-align:right}.post time{color:var(--muted);font-size:12.5px}
-.post.new::after{content:"NEW";position:absolute;top:14px;right:14px;font:800 11px var(--sans);letter-spacing:.08em;color:#1a1300;background:var(--warn);padding:3px 7px;border-radius:6px}
+.howbuy{margin-top:10px;font-size:13.5px;color:var(--muted)}.howbuy a{font-weight:700}
+.post.new::after{content:"NEW";position:absolute;top:14px;right:14px;font:800 11px var(--sans);letter-spacing:.08em;padding:3px 7px;border-radius:6px}
 .post.new .meta time{margin-right:46px}
-.notify{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(123,92,255,.25),rgba(214,51,132,.25));border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
-.notify p{margin:0;font-size:14px;flex:1}.notify b{display:block;font-size:15.5px}
-.sale{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;cursor:pointer}
-.sale .who{flex:1;min-width:0}.sale .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sale .who small{color:var(--muted)}
-.sale .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.sale .amt small{display:block;font-weight:600;font-size:12px}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
-.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(20,17,43,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;color:var(--muted);font:600 12px var(--sans);padding:6px 0;cursor:pointer;position:relative}
-nav button span{display:block;font-size:22px;line-height:1.1;margin-bottom:2px}
-nav button[aria-current=page]{color:#fff}nav button[aria-current=page] span{filter:drop-shadow(0 0 8px rgba(214,51,132,.8))}
-nav .dot{top:0;right:calc(50% - 26px)}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#1b1640;padding:12px 18px;border-radius:999px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;max-width:90vw;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 14px 58px;margin-bottom:10px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--sans);background:var(--mint,#a3eecf);color:var(--mint-ink,#1e6a4f)}
+.steps b{display:block;font-size:16px;margin-bottom:2px}.steps p{margin:0;font-size:14.5px;color:var(--muted)}
+.steps .act{margin-top:10px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:6px;background:#fff6e6;color:#7a4d0c;border:1px solid #f3d39a;margin-left:4px;vertical-align:1px}
+.wallet{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.wallet .bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.wallet .bal div{background:var(--card2);border-radius:14px;padding:10px 12px}
+.wallet .bal b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.wallet .bal small{color:var(--muted);font-size:13px}
+.wallet p{margin:0;font-size:14.5px;color:var(--muted)}
+.kinds{display:grid;grid-template-columns:1fr;gap:10px}
+.kind{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.kind b{display:block;font-size:15.5px}.kind span{font-size:14px;color:var(--muted)}
+@media (min-width:560px){.kinds{grid-template-columns:1fr 1fr}}
+footer{max-width:680px;margin:0 auto;padding:6px 16px 20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{color:var(--muted)}footer p{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;padding:12px 18px;border-radius:999px;font-weight:600;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
-.a2hs{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(186,225,255,.16),rgba(255,209,232,.16));border:1px solid rgba(255,209,232,.35);border-radius:var(--r);padding:14px;margin-bottom:14px}
-.a2hs[hidden]{display:none}.a2hs p{margin:0;font-size:14px;flex:1;color:#e8e4ff}.a2hs b{display:block;font-size:15.5px;color:#fff}
-.a2hs .go{flex:none;display:inline-block;padding:10px 14px;border-radius:12px;background:#ffd1e8;color:#3a1631;font:700 14px var(--sans);text-decoration:none;border:0;cursor:pointer;min-height:44px}
-.a2hs .no{flex:none;border:0;background:none;color:var(--muted);font-size:20px;width:36px;height:44px;cursor:pointer}
-#print{display:none}
-@media (max-width:360px){.types{grid-template-columns:1fr}.item,.ihead{grid-template-columns:1fr 50px 80px 30px}}
-@media print{body{background:#fff;color:#000;padding:0}header,nav,main,.toast{display:none!important}#print{display:block;font:11pt/1.4 Georgia,serif;color:#000;padding:0 6mm}
-#print h1{font-size:18pt;margin:0}#print table{width:100%;border-collapse:collapse;margin:8px 0}#print td,#print th{border-bottom:1px solid #ccc;padding:4px;text-align:left}#print .r{text-align:right}#print img{width:260px;border-bottom:1px solid #000}#print .box{border:1px solid #999;padding:6px 10px;margin:8px 0}}
+@media (max-width:380px){.welcome{grid-template-columns:1fr}.welcome img{display:none}}
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
+<style>
+/* Home page touches on top of the shared pastel theme */
+.mini,.steps li,.wallet,.kind,.empty{box-shadow:var(--shadow)}
+.cats button,.kind{background:#fff}
+.search{background:#fff;border-color:#ddd2ef}
+.hbtn{background:rgba(255,255,255,.7);color:#4f3a9a;border:1px solid rgba(155,132,217,.4)}
+.wallet .bal div{background:var(--lav-soft)}
+.post.new::after{background:var(--mint);color:var(--mint-ink)}
+</style>
 </head>
 <body>
-<header><div class="logo" aria-hidden="true"></div><div><h1>Magic Mouse Memories</h1><small id="hdr-sub">New items</small></div>
-<button class="bell" id="bell" type="button" aria-label="Notifications">&#128276;<span class="dot" id="bell-dot" hidden></span></button></header>
-<main>
-<!-- SHOP / NEW ITEMS -->
-<section class="view" id="v-shop">
-<h2>What's new</h2><p class="sub">Preorders and closet clearance items, newest first.</p>
-<div class="a2hs" id="a2hs" hidden><p><b>Add to Home Screen</b>Opens full screen, with no address bar, like a real app.</p><a class="go" id="a2hs-go" href="install.html">Show me how</a><button class="no" id="a2hs-no" type="button" aria-label="Hide this">&times;</button></div>
-<div class="notify" id="notify-card"><p><b>Get notified</b>We'll alert you when a new preorder or closet item is posted.</p><button class="btn sm" id="notify-btn" type="button">Turn on</button></div>
-<div class="feed" id="feed"><div class="empty">Loading…</div></div>
-<p class="hint" style="text-align:center;margin-top:18px"><a href="admin.html" style="color:var(--muted)">Seller sign-in</a></p>
-</section>
+<header><div class="logo" aria-hidden="true"></div><div class="ttl"><h1>Magic Mouse Memories</h1><small>Preorders, shop and closet</small></div>
+<a class="hbtn" id="hdr-wallet" href="wallet.html">Sign up</a>
+<button class="bell" id="bell" type="button" aria-label="New-item alerts">&#128276;<span class="dot" id="bell-dot" hidden></span></button></header>
+<main id="shop">
 
-<!-- NEW SALE -->
-<section class="view" id="v-sale" hidden>
-<h2 id="sale-title">New sale</h2><p class="sub">Fill in with the customer, have them sign, then add the Square receipt.</p>
-<form id="sale" autocomplete="off" novalidate>
-<div class="card"><h3><span class="num">1</span>Type of sale</h3>
-<div class="types" role="group" aria-label="Type of sale">
-<button type="button" class="type" data-type="preorder" aria-pressed="true"><span>&#128197;</span>Preorder</button>
-<button type="button" class="type" data-type="clearance" aria-pressed="false"><span>&#128230;</span>Closet clearance</button>
-<button type="button" class="type" data-type="regular" aria-pressed="false"><span>&#10024;</span>Regular sale</button>
+<!-- WELCOME -->
+<div class="welcome">
+<div><h2>Welcome to Magic Mouse Memories</h2>
+<p>Everything we make, all in one place: new preorders, items ready to buy, and closet finds. Turn on alerts to hear the moment something new is posted.</p></div>
+<img src="icon-192.png" alt="Magic Mouse Memories logo" width="86" height="86">
+<div class="cta"><a class="btn" href="#browse">Browse items</a><a class="btn ghost" href="wallet.html" id="cta-acct">Create your account</a></div>
 </div>
-<p class="hint" id="type-hint"></p></div>
 
-<div class="card"><h3><span class="num">2</span>Customer</h3>
-<label>Full name<input id="c-name" autocapitalize="words"></label>
-<div class="row"><label>Phone<input id="c-phone" type="tel" inputmode="tel"></label><label>Email<input id="c-email" type="email" inputmode="email" autocapitalize="off"></label></div>
-<p class="hint">A phone number or an email is needed.</p></div>
+<div class="a2hs" id="a2hs" hidden><p><b>Add to Home Screen</b>Opens full screen like an app, and lets your iPhone show new-item alerts.</p><a class="go" id="a2hs-go" href="install.html">Show me how</a><button class="no" id="a2hs-no" type="button" aria-label="Hide this">&times;</button></div>
+<div class="notify" id="notify-card"><p><b>Get notified</b>We'll alert you when a new preorder, shop item or closet piece is posted.</p><button class="btn sm" id="notify-btn" type="button">Turn on</button></div>
 
-<div class="card"><h3><span class="num">3</span>Items</h3>
-<div class="ihead"><span>Item</span><span>Qty</span><span>Price each</span><span></span></div>
-<div id="items"></div>
-<button type="button" class="link" id="add-item">+ Add item</button>
-<div class="row" style="margin-top:6px"><label>Packaging<select id="pkg"><option>None</option><option>Bag</option><option>Gift box</option><option>Gift wrap</option><option>Shipping box</option></select></label><label>Packaging charge<input id="pkg-fee" inputmode="decimal" placeholder="0.00 if free"></label></div>
-<div class="totals"><div><span>Items</span><span id="t-items">$0.00</span></div><div><span>Packaging</span><span id="t-pkg">$0.00</span></div><div class="big"><span id="t-label">Order total</span><span id="t-total">$0.00</span></div></div>
-<p class="hint" id="items-hint"></p></div>
-
-<div class="card" id="pre-card"><h3><span class="num">4</span>Preorder flat fee</h3>
-<label>Flat fee paid today (including tax)<input id="fee" inputmode="decimal" placeholder="0.00"></label>
-<div class="callout c-even" id="credit">Enter the fee. Once item prices are in, the credit or balance shows here.</div>
-<div class="terms"><p>I am paying the flat fee above today for a preorder. If the final cost of my order comes out to less than the flat fee, the difference will be credited back to my account. The inspection statement below applies when I receive my item(s).</p></div>
-<label class="check"><input type="checkbox" id="ack-pre"> I understand the preorder flat fee and that any difference will be credited back to my account.</label></div>
-
-<div class="card" id="clr-card" hidden><h3><span class="num">4</span>Sold as-is</h3>
-<div class="terms"><p>I am buying the item(s) above as clearance or closet items. They may be used, older stock, prototypes or display pieces, and are sold as-is at the clearance price. I have inspected them at pickup and accept their condition. No preorder flat fee or credit-back applies to these items.</p></div>
-<label class="check"><input type="checkbox" id="ack-clr"> I understand these clearance item(s) are sold as-is and that no credit-back applies.</label></div>
-
-<div class="card"><h3><span class="num" id="n-ack">5</span>Inspection and final sale</h3>
-<div class="terms"><p>I have personally inspected the item(s) included in this purchase before completing it, including their visible condition, color, surface finish, and any fit or moving parts I was able to check. I accept their condition as inspected.</p>
-<p>I understand these are 3D-printed items and that visible print layers and minor surface variations may be present. This acknowledgment does not mean I have tested properties or functions that were not demonstrated or inspected.</p>
-<p>I was informed before payment that sales are final, with no returns or exchanges for change of mind, except as required by applicable law.</p></div>
-<label class="check"><input type="checkbox" id="ack-main"> I have read and agree to the above.</label>
-<label style="margin-top:14px">Customer signature</label>
-<div class="sig" id="sig"><canvas id="pad"></canvas></div>
-<div class="sigbar"><span id="sig-note">Sign with a finger</span><button type="button" class="link" id="sig-clear" style="padding:0">Clear</button></div></div>
-
-<div class="card"><h3><span class="num" id="n-pay">6</span>Payment (staff)</h3>
-<div class="row"><label>Charged today<input id="paid" inputmode="decimal" placeholder="0.00"></label><label>Card last 4<input id="last4" inputmode="numeric" maxlength="4"></label></div>
-<label>Square Receipt ID<input id="receipt" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Can be added later"></label>
-<label>Seller initials<input id="seller" autocapitalize="characters" maxlength="5"></label>
-<label>Notes<textarea id="notes" rows="2" placeholder="Optional"></textarea></label></div>
-
-<div class="errors" id="errors" role="alert" hidden></div>
-<button class="btn" type="button" id="save">Save sale</button>
-<button class="btn ghost" type="button" id="save-print">Save and print / PDF</button>
-<button class="btn ghost" type="button" id="new-sale">Start a new sale</button>
-<p class="hint" style="text-align:center">Sales are saved only on this phone. Nothing is sent anywhere.</p>
-<p class="hint" style="text-align:center"><a href="install.html" style="color:var(--lav-ink)">How to add this app to your Home Screen</a></p>
-</form>
+<!-- WHAT'S NEW -->
+<section id="new">
+<h2>What's new</h2><p class="sub">The latest posts, newest first.</p>
+<div class="latest" id="latest"><div class="empty" style="flex:1">Loading…</div></div>
 </section>
 
-<!-- SAVED SALES -->
-<section class="view" id="v-sales" hidden>
-<h2>Sales</h2><p class="sub" id="sales-sum">Saved on this phone.</p>
-<div class="toolbar"><button class="btn sm ghost" id="f-all" type="button">All</button><button class="btn sm ghost" id="f-open" type="button">Open preorders</button><button class="btn sm ghost" id="export" type="button">Export CSV</button></div>
-<div id="sales"></div>
+<!-- BROWSE -->
+<section id="browse">
+<h2>Browse</h2><p class="sub">Pick a category, or search by name.</p>
+<div class="cats" id="cats" role="group" aria-label="Categories">
+<button type="button" data-cat="all" aria-pressed="true">All<span id="n-all"></span></button>
+<button type="button" data-cat="preorder" aria-pressed="false">Preorders<span id="n-preorder"></span></button>
+<button type="button" data-cat="regular" aria-pressed="false">Shop<span id="n-regular"></span></button>
+<button type="button" data-cat="clearance" aria-pressed="false">Closet<span id="n-clearance"></span></button>
+<button type="button" data-cat="news" aria-pressed="false">News<span id="n-news"></span></button>
+</div>
+<input class="search" id="q" type="search" placeholder="Search items" aria-label="Search items" autocomplete="off">
+<p class="catnote" id="catnote"></p>
+<div class="feed" id="feed"><div class="empty">Loading…</div></div>
+</section>
+
+<!-- WHAT YOU'LL FIND -->
+<section id="kinds">
+<h2>What you'll find</h2>
+<div class="kinds">
+<button type="button" class="kind" data-cat="preorder"><b>Preorders</b><span>Reserve new pieces before they're made. Each one shows when preorders close.</span></button>
+<button type="button" class="kind" data-cat="regular"><b>Shop</b><span>Made items at their regular price.</span></button>
+<button type="button" class="kind" data-cat="clearance"><b>Closet</b><span>Used, older stock, prototype or display pieces, sold as-is at clearance prices.</span></button>
+<button type="button" class="kind" data-cat="news"><b>News</b><span>Announcements and updates from the shop.</span></button>
+</div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+<h2>How it works</h2><p class="sub">Your account holds a wallet you top up ahead of time, then spend on items and preorders.</p>
+<ol class="steps">
+<li><b>Create your account</b><p>Sign up with your name and email on the store credit page. Your wallet comes with it.</p><div class="act"><a class="btn sm ghost" href="wallet.html" id="step-acct">Create your account</a></div></li>
+<li><b>Add funds to your wallet <span class="tag" id="practice-tag" hidden>PRACTICE MODE</span></b><p>Money you add shows as pending until it clears. Then it's yours to spend.</p><p id="practice-note" hidden style="margin-top:6px">Right now the wallet is in practice mode: it isn't connected to a bank, and no real money moves.</p></li>
+<li><b>Buy and preorder with your balance</b><p>A purchase needs enough cleared funds in your wallet to cover it. Shipping is estimated separately, to the address on your account.</p><p style="margin-top:6px">Checkout with your wallet isn't open on the site yet. Turn on alerts to hear when it is.</p></li>
+</ol>
+</section>
+
+<!-- YOUR WALLET -->
+<section id="wallet">
+<h2>Your wallet</h2>
+<div class="wallet" id="w-out"><p>Create your account to get a wallet. You'll see your balance here.</p><div class="act" style="margin-top:12px"><a class="btn sm" href="wallet.html">Create your account</a></div></div>
+<div class="wallet" id="w-in" hidden><p id="w-name">Signed in</p>
+<div class="bal"><div><small>Ready to spend</small><b id="w-avail">$0.00</b></div><div><small>Pending</small><b id="w-pend">$0.00</b></div></div>
+<p id="w-mode" hidden>Practice mode: these are pretend amounts, not real money.</p>
+<div style="margin-top:12px"><a class="btn sm" href="wallet.html">Open wallet</a></div></div>
 </section>
 </main>
 
-<nav>
-<button type="button" data-view="shop" aria-current="page"><span>&#127873;</span>New items<i class="dot" id="nav-dot" hidden></i></button>
-<button type="button" data-view="sale"><span>&#10133;</span>New sale</button>
-<button type="button" data-view="sales"><span>&#128203;</span>Sales</button>
-</nav>
-<div class="toast" id="toast"></div>
-<div id="print"></div>
+<footer>
+<p><a href="install.html">How to add this app to your Home Screen</a></p>
+<p><a href="admin.html">Seller sign-in</a></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="push-client.js?v=1"></script>
 <script>
 (()=>{
+// Old links to the in-person sale form now go to the seller-only page.
+if(/^#(sale|sales)$/.test(location.hash)){location.replace('sell.html'+location.hash);return}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
-const num=v=>{v=String(v||'').replace(/[$,\s]/g,'');return v===''||isNaN(+v)?null:+v};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LBL={preorder:'Preorder',clearance:'Closet clearance',regular:'Regular sale',news:'News'};
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+const money=c=>'$'+((c||0)/100).toFixed(2);
+const LBL={preorder:'Preorder',regular:'Shop',clearance:'Closet',news:'News'};
+const ICON={preorder:'\u{1F4C5}',regular:'\u2728',clearance:'\u{1F4E6}',news:'\u{1F4E3}'};
+const NOTE={all:'Everything posted, newest first.',preorder:'Reserve before they\u2019re made. Each shows when preorders close.',regular:'Made items at their regular price.',clearance:'Used, older stock, prototype or display pieces, sold as-is at clearance prices.',news:'Announcements and updates from the shop.'};
+const EMPTY={all:'Nothing posted yet. Turn on alerts and we\u2019ll let you know when something new is up.',preorder:'No preorders open right now.',regular:'No shop items posted right now.',clearance:'No closet pieces posted right now.',news:'No news yet.'};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)}
 
-/* ---------- navigation ---------- */
-const SUB={shop:'New items',sale:'New sale',sales:'Sales'};
-function show(v){if(!SUB[v])v='shop';$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===v));if($('nav button[aria-current]'))$('nav button[aria-current]').setAttribute('aria-current','page');$('#hdr-sub').textContent=SUB[v];if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='sales')renderSales();if(v==='shop')setTimeout(markSeen,2500);if(v==='sale')sizePad();scrollTo(0,0)}
-$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
-window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-
-/* ---------- new items feed + notifications ---------- */
+/* ---------- items ---------- */
 const SEEN='mmm-seen',ITEMS='mmm-items-cache';
-let feed=[],seen=JSON.parse(localStorage.getItem(SEEN)||'null');
-function fmtDate(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([], {month:'short',day:'numeric'})+' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
-function renderFeed(){const f=$('#feed');if(!feed.length){f.innerHTML='<div class="empty">Nothing posted yet. Check back soon.</div>';return}
-f.innerHTML=feed.map(i=>`<article class="post${seen&&!seen.includes(i.id)?' new':''}"><div class="meta"><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><time>${esc(fmtDate(i.posted))}</time></div>${(i.images||[]).length?`<div class="pics">${i.images.map((m,n)=>`<img src="${esc(API+m.url)}" alt="${esc(i.title)}${n?' photo '+(n+1):''}" loading="lazy" ${m.width?`width="${+m.width}" height="${+m.height}"`:''}>`).join('')}</div>`:''}${i.video&&i.video.url?`<video class="pvid" src="${esc(API+i.video.url)}" controls playsinline preload="metadata"></video>`:''}<h4>${esc(i.title)}</h4>${i.text?`<p class="desc">${esc(i.text)}</p>`:''}${i.options?`<p class="opts"><b>Options:</b> ${esc(i.options)}</p>`:''}${i.price||i.closes||i.qty!=null?`<div class="buyline">${i.price?`<span class="price">${esc(i.price)}</span>`:'<span></span>'}<small>${i.closes?'Preorders close '+esc(new Date(i.closes+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})):''}${i.closes&&i.qty!=null?' · ':''}${i.qty!=null?(+i.qty?esc(i.qty)+' available':'Sold out'):''}</small></div>`:''}</article>`).join('')}
+let feed=[],seen=JSON.parse(localStorage.getItem(SEEN)||'null'),cat='all',query='';
+const API=(localStorage.getItem('mmm-api')||'').replace(/\/$/,'');
+function fmtDate(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([], {month:'short',day:'numeric'})}
+function isNew(i){return seen&&!seen.includes(i.id)}
+function matches(i){if(cat!=='all'&&i.type!==cat)return false;if(!query)return true;return (i.title+' '+(i.text||'')+' '+(i.options||'')).toLowerCase().includes(query)}
+function post(i){
+ const buyable=i.type!=='news'&&i.price&&!(i.qty!=null&&+i.qty===0);
+ return `<article class="post${isNew(i)?' new':''}" id="item-${esc(i.id)}"><div class="meta"><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><time>${esc(fmtDate(i.posted))}</time></div>${(i.images||[]).length?`<div class="pics">${i.images.map((m,n)=>`<img src="${esc(API+m.url)}" alt="${esc(i.title)}${n?' photo '+(n+1):''}" loading="lazy" ${m.width?`width="${+m.width}" height="${+m.height}"`:''}>`).join('')}</div>`:''}${i.video&&i.video.url?`<video class="pvid" src="${esc(API+i.video.url)}" controls playsinline preload="metadata"></video>`:''}<h4>${esc(i.title)}</h4>${i.text?`<p class="desc">${esc(i.text)}</p>`:''}${i.options?`<p class="opts"><b>Options:</b> ${esc(i.options)}</p>`:''}${i.price||i.closes||i.qty!=null?`<div class="buyline">${i.price?`<span class="price">${esc(i.price)}</span>`:'<span></span>'}<small>${i.closes?'Preorders close '+esc(new Date(i.closes+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})):''}${i.closes&&i.qty!=null?' \u00b7 ':''}${i.qty!=null?(+i.qty?esc(i.qty)+' available':'Sold out'):''}</small></div>`:''}${buyable?`<p class="howbuy">Paid from your wallet balance once checkout opens. <a href="#how">How it works</a></p>`:''}</article>`}
+function renderFeed(){
+ const counts={all:feed.length,preorder:0,regular:0,clearance:0,news:0};feed.forEach(i=>{if(counts[i.type]!=null)counts[i.type]++});
+ Object.keys(counts).forEach(k=>{const e=$('#n-'+k);if(e)e.textContent=feed.length?' '+counts[k]:''});
+ $$('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
+ $('#catnote').textContent=NOTE[cat];
+ const list=feed.filter(matches);
+ $('#feed').innerHTML=list.length?list.map(post).join(''):`<div class="empty">${query?'Nothing matches \u201c'+esc(query)+'\u201d'+(cat!=='all'?' in '+esc(LBL[cat]):'')+'.':EMPTY[cat]}</div>`;
+ const top=feed.slice(0,8);
+ $('#latest').innerHTML=top.length?top.map(i=>{const im=(i.images||[])[0];return `<a class="mini" href="#item-${esc(i.id)}" data-id="${esc(i.id)}" data-type="${esc(i.type)}"><span class="im" ${im?`style="background-image:url('${esc(API+im.url)}')"`:''}>${im?'':ICON[i.type]||''}</span><div><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><b>${esc(i.title)}</b><small>${i.price?esc(i.price):esc(fmtDate(i.posted))}</small></div></a>`}).join(''):`<div class="empty" style="flex:1">${EMPTY.all}</div>`;
+ $$('.mini').forEach(a=>a.onclick=e=>{if(cat!=='all'&&cat!==a.dataset.type||query){e.preventDefault();cat='all';query='';$('#q').value='';renderFeed();location.hash='item-'+a.dataset.id}});
+}
+function setCat(c,scroll){cat=c;renderFeed();if(scroll)document.getElementById('browse').scrollIntoView()}
+$$('#cats button').forEach(b=>b.onclick=()=>setCat(b.dataset.cat));
+$$('.kind').forEach(b=>b.onclick=()=>setCat(b.dataset.cat,true));
+let qT;$('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{query=e.target.value.trim().toLowerCase();renderFeed()},150)});
+
 function unseen(){return seen?feed.filter(i=>!seen.includes(i.id)):[]}
-function badge(){const n=unseen().length;[$('#bell-dot'),$('#nav-dot')].forEach(d=>{d.hidden=!n;d.textContent=n})}
+function badge(){const n=unseen().length,d=$('#bell-dot');d.hidden=!n;d.textContent=n}
 function saveSeen(ids){seen=ids;localStorage.setItem(SEEN,JSON.stringify(ids));if('caches' in window)caches.open('mmm-seen').then(c=>c.put('seen',new Response(JSON.stringify(ids)))).catch(()=>{})}
-function markSeen(){if(!$('#v-shop').hidden&&document.visibilityState==='visible'&&feed.length){saveSeen([...new Set([...(seen||[]),...feed.map(i=>i.id)])]);badge();setTimeout(renderFeed,4000)}}
+function markSeen(){if(document.visibilityState==='visible'&&feed.length){saveSeen([...new Set([...(seen||[]),...feed.map(i=>i.id)])]);badge();setTimeout(renderFeed,4000)}}
 async function notify(i){const title=(i.type==='preorder'?'New preorder':i.type==='clearance'?'Closet clearance':'Magic Mouse Memories')+': '+i.title;
  try{if(Notification.permission==='granted'){const r=await navigator.serviceWorker?.ready;if(r)r.showNotification(title,{body:i.text||'',icon:'icon-192.png',tag:i.id,data:{url:'./#shop'}});else new Notification(title,{body:i.text||''})}}catch(e){}}
-// Products added in Seller admin come from the shared server (/api/catalog); items.json still works as a fallback.
-const API=(localStorage.getItem('mmm-api')||'').replace(/\/$/,'');
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
-async function loadFeed(){let d;try{const [cat,old]=await Promise.allSettled([getJSON(API+'/api/catalog'),getJSON('items.json?t='+Date.now())]);
- if(cat.status!=='fulfilled'&&old.status!=='fulfilled')throw new Error('offline');
- d={items:[...(cat.status==='fulfilled'?cat.value.items||[]:[]),...(old.status==='fulfilled'?old.value.items||[]:[])]};localStorage.setItem(ITEMS,JSON.stringify(d))}catch(e){d=JSON.parse(localStorage.getItem(ITEMS)||'{"items":[]}')}
- feed=(d.items||[]).slice().sort((a,b)=>String(b.posted).localeCompare(String(a.posted)));
+// Items posted in Seller admin come from the server (/api/catalog); items.json is the older fallback.
+async function loadFeed(){let d;try{const [c,old]=await Promise.allSettled([getJSON(API+'/api/catalog'),getJSON('items.json?t='+Date.now())]);
+ if(c.status!=='fulfilled'&&old.status!=='fulfilled')throw new Error('offline');
+ d={items:[...(c.status==='fulfilled'?c.value.items||[]:[]),...(old.status==='fulfilled'?old.value.items||[]:[])]};localStorage.setItem(ITEMS,JSON.stringify(d))}catch(e){d=JSON.parse(localStorage.getItem(ITEMS)||'{"items":[]}')}
+ feed=(d.items||[]).filter(i=>i&&i.id&&i.title).sort((a,b)=>String(b.posted).localeCompare(String(a.posted)));
  if(seen===null){saveSeen(feed.map(i=>i.id))}else{const fresh=unseen();const notified=JSON.parse(localStorage.getItem('mmm-notified')||'[]');const todo=fresh.filter(i=>!notified.includes(i.id));
   if(todo.length){toast(todo.length===1?'New: '+todo[0].title:todo.length+' new items posted');if(!pushOn())todo.slice(0,3).forEach(notify);localStorage.setItem('mmm-notified',JSON.stringify([...notified,...todo.map(i=>i.id)]))}}
- renderFeed();badge();if(!$('#v-shop').hidden)setTimeout(markSeen,2500)}
-// Push alerts come from the server even when the app is closed. pushOn() means this phone is signed up.
+ renderFeed();badge();setTimeout(markSeen,2500);
+ if(location.hash.startsWith('#item-')){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}}
+
+/* ---------- alerts ---------- */
 const pushOn=()=>('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('mmm-push')==='on';
 function bellState(){const granted=('Notification' in window)&&Notification.permission==='granted';const on=pushOn()||(granted&&!(window.MMMPush&&MMMPush.supported()));$('#bell').classList.toggle('on',on);$('#notify-card').hidden=on;}
 async function enableNotify(){
@@ -231,7 +236,6 @@ async function enableNotify(){
   if(M&&M.supported()){await M.enable();bellState();toast('Alerts are on. You\u2019ll get one when a new item is posted.');return}
   if(M&&M.why()==='home'){toast('On iPhone, add this app to your Home Screen first (Share \u203a Add to Home Screen), open it from there, then tap Turn on');return}
   if(!('Notification' in window)){toast('This browser can\u2019t show notifications');return}
-  // Older browsers without push: alerts only while the app is open.
   if(Notification.permission==='denied'){toast('Notifications are blocked. Turn them on in Settings for this app.');return}
   const p=await Notification.requestPermission();bellState();if(p==='granted')toast('Alerts are on while the app is open');
  }catch(e){bellState();
@@ -240,89 +244,21 @@ async function enableNotify(){
   else toast(e.message||'Couldn\u2019t turn on alerts. Try again.');}
 }
 $('#notify-btn').onclick=enableNotify;
-$('#bell').onclick=()=>{if(!$('#notify-card').hidden||!('Notification' in window)||Notification.permission!=='granted')enableNotify();else show('shop')};
+$('#bell').onclick=()=>{if(!$('#notify-card').hidden||!('Notification' in window)||Notification.permission!=='granted')enableNotify();else document.getElementById('new').scrollIntoView()};
 
-/* ---------- sale form ---------- */
-const KEY='mmm-sales';let editing=null,type='preorder';
-const getSales=()=>JSON.parse(localStorage.getItem(KEY)||'[]');const putSales=s=>localStorage.setItem(KEY,JSON.stringify(s));
-function setType(t){type=t;$$('.type').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));$('#pre-card').hidden=t!=='preorder';$('#clr-card').hidden=t!=='clearance';
- $('#n-ack').textContent=t==='regular'?'4':'5';$('#n-pay').textContent=t==='regular'?'5':'6';
- $('#type-hint').textContent={preorder:'Customer pays a flat fee today. If the final cost is less, the difference is credited back.',clearance:'Used, leftover, prototype or display pieces, sold as-is. No credit-back.',regular:'A made item sold in person at its regular price.'}[t];
- $('#items-hint').textContent=t==='preorder'?'Prices can be left blank now and filled in when the order is final.':'';calc()}
-$$('.type').forEach(b=>b.onclick=()=>setType(b.dataset.type));
-function addItem(it={}){const d=document.createElement('div');d.className='item';d.innerHTML=`<input class="i-name" placeholder="e.g. Mickey wreath" value="${esc(it.name||'')}"><input class="i-qty" inputmode="numeric" value="${esc(it.qty||1)}"><input class="i-price" inputmode="decimal" placeholder="0.00" value="${esc(it.price??'')}"><button type="button" class="x" aria-label="Remove item">&times;</button>`;
- d.querySelector('.x').onclick=()=>{if($$('.item').length>1){d.remove();calc()}else{d.querySelectorAll('input').forEach(i=>i.value=i.classList.contains('i-qty')?1:'');calc()}};$('#items').appendChild(d)}
-$('#add-item').onclick=()=>{addItem();$$('.i-name').pop().focus()};
-function items(){return $$('.item').map(r=>({name:r.querySelector('.i-name').value.trim(),qty:num(r.querySelector('.i-qty').value)??1,price:num(r.querySelector('.i-price').value)})).filter(i=>i.name||i.price!=null)}
-function calc(){const it=items();const priced=it.length&&it.every(i=>i.price!=null);const sub=it.reduce((s,i)=>s+(i.price||0)*i.qty,0),pk=num($('#pkg-fee').value)||0,tot=sub+pk;
- $('#t-items').textContent=money(sub);$('#t-pkg').textContent=money(pk);$('#t-total').textContent=money(tot);$('#t-label').textContent=type==='preorder'?'Final order cost':'Order total';
- const fee=num($('#fee').value),c=$('#credit');let res=null;
- if(type==='preorder'){if(fee==null){c.className='callout c-even';c.textContent='Enter the fee. Once item prices are in, the credit or balance shows here.'}
-  else if(!priced){c.className='callout c-even';c.textContent='Fee paid today: '+money(fee)+'. Final cost not set yet.'}
-  else{const d=Math.round((fee-tot)*100)/100;if(d>0){c.className='callout c-credit';c.textContent='Credit back to customer: '+money(d);res={credit:d}}else if(d<0){c.className='callout c-due';c.textContent='Balance due from customer: '+money(-d);res={due:-d}}else{c.className='callout c-even';c.textContent='Fee covers the order exactly. No credit or balance.';res={}}}}
- return {it,sub,pk,tot,priced,fee,res}}
-$('#sale').addEventListener('input',calc);
-/* signature */
-const pad=$('#pad'),ctx=pad.getContext('2d');let strokes=[],cur=null;
-function sizePad(){const r=pad.getBoundingClientRect();if(!r.width)return;const k=devicePixelRatio||1;pad.width=r.width*k;pad.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);drawPad()}
-function drawPad(){ctx.clearRect(0,0,pad.width,pad.height);ctx.lineWidth=2.4;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#14112b';const w=pad.getBoundingClientRect().width,h=pad.getBoundingClientRect().height;for(const s of strokes){ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0]*w,p[1]*h):ctx.moveTo(p[0]*w,p[1]*h));if(s.length===1)ctx.lineTo(s[0][0]*w+.1,s[0][1]*h);ctx.stroke()}}
-function pt(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
-pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);drawPad()});
-pad.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();cur.push(pt(e));drawPad()});
-['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>{if(cur){cur=null;$('#sig').classList.remove('missing');$('#sig-note').textContent='Signed'}}));
-$('#sig-clear').onclick=()=>{strokes=[];drawPad();$('#sig-note').textContent='Sign with a finger'};
-window.addEventListener('resize',sizePad);
-function sigImage(){if(!strokes.length)return'';const c=document.createElement('canvas');c.width=600;c.height=200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,200);x.lineWidth=3;x.lineCap=x.lineJoin='round';x.strokeStyle='#000';for(const s of strokes){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*600,p[1]*200):x.moveTo(p[0]*600,p[1]*200));x.stroke()}return c.toDataURL('image/png')}
-/* validate + save */
-function problems(c){const p=[],bad=[];const mark=(el,ok,msg)=>{el.setAttribute('aria-invalid',!ok);if(!ok)p.push(msg)};
- mark($('#c-name'),$('#c-name').value.trim(),'Customer name');
- const ph=$('#c-phone').value.trim(),em=$('#c-email').value.trim();const okC=ph||em;$('#c-phone').setAttribute('aria-invalid',!okC);$('#c-email').setAttribute('aria-invalid',!okC);if(!okC)p.push('A phone number or email');
- if(em&&!/^\S+@\S+\.\S+$/.test(em)){$('#c-email').setAttribute('aria-invalid',true);p.push('A valid email')}
- if(!c.it.some(i=>i.name))p.push('At least one item');
- if(type!=='preorder'&&!c.priced)p.push('A price for each item');
- if($('#pkg-fee').value.trim()&&num($('#pkg-fee').value)==null)p.push('Packaging charge as an amount');
- if(type==='preorder'){mark($('#fee'),c.fee!=null&&c.fee>0,'The preorder flat fee');if(!$('#ack-pre').checked)p.push('Tick the preorder flat-fee box')}
- if(type==='clearance'&&!$('#ack-clr').checked)p.push('Tick the sold as-is box');
- if(!$('#ack-main').checked)p.push('Tick the inspection and final-sale box');
- if(!strokes.length){$('#sig').classList.add('missing');p.push('Customer signature')}
- const l4=$('#last4').value.trim();if(l4&&!/^\d{4}$/.test(l4)){$('#last4').setAttribute('aria-invalid',true);p.push('Card last 4 as four digits')}
- if($('#paid').value.trim()&&num($('#paid').value)==null)p.push('Charged today as an amount');
- mark($('#seller'),$('#seller').value.trim(),'Seller initials');return p}
-function collect(c){const prev=editing?getSales().find(s=>s.id===editing):null;return{id:editing||('S'+Date.now().toString(36).toUpperCase()),created:prev?.created||new Date().toISOString(),updated:new Date().toISOString(),type,name:$('#c-name').value.trim(),phone:$('#c-phone').value.trim(),email:$('#c-email').value.trim(),items:c.it,pkg:$('#pkg').value,pkgFee:c.pk,total:c.priced?c.tot:null,fee:type==='preorder'?c.fee:null,credit:c.res?.credit||0,due:c.res?.due||0,paid:num($('#paid').value),last4:$('#last4').value.trim(),receipt:$('#receipt').value.trim(),seller:$('#seller').value.trim().toUpperCase(),notes:$('#notes').value.trim(),sig:strokes.length?(prev&&!sigDirty?prev.sig:sigImage()):'',strokes}}
-let sigDirty=false;pad.addEventListener('pointerdown',()=>sigDirty=true);
-function save(andPrint){const c=calc(),p=problems(c),e=$('#errors');if(p.length){e.hidden=false;e.innerHTML='<b>Still needed:</b><ul>'+p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';e.scrollIntoView({behavior:'smooth',block:'center'});return}
- e.hidden=true;const rec=collect(c),all=getSales(),i=all.findIndex(s=>s.id===rec.id);if(i>=0)all[i]=rec;else all.unshift(rec);try{putSales(all)}catch(err){toast('Phone storage is full. Export and delete old sales.');return}
- editing=rec.id;$('#sale-title').textContent='Sale '+rec.id;toast('Sale saved');if(andPrint){printSale(rec)}}
-$('#save').onclick=()=>save(false);$('#save-print').onclick=()=>save(true);
-function resetForm(){editing=null;sigDirty=false;$('#sale').reset();$('#items').innerHTML='';addItem();strokes=[];drawPad();$('#sig-note').textContent='Sign with a finger';$('#errors').hidden=true;$$('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));$('#sig').classList.remove('missing');$('#sale-title').textContent='New sale';setType('preorder')}
-$('#new-sale').onclick=()=>{if(!editing&&(items().length||$('#c-name').value)&&!confirm('Clear this sale without saving?'))return;resetForm();scrollTo(0,0)};
-function load(rec){resetForm();editing=rec.id;setType(rec.type);$('#c-name').value=rec.name;$('#c-phone').value=rec.phone;$('#c-email').value=rec.email;$('#items').innerHTML='';(rec.items.length?rec.items:[{}]).forEach(addItem);$('#pkg').value=rec.pkg;$('#pkg-fee').value=rec.pkgFee?rec.pkgFee.toFixed(2):'';if(rec.fee!=null)$('#fee').value=rec.fee.toFixed(2);$('#paid').value=rec.paid!=null?rec.paid.toFixed(2):'';$('#last4').value=rec.last4;$('#receipt').value=rec.receipt;$('#seller').value=rec.seller;$('#notes').value=rec.notes;['#ack-pre','#ack-clr','#ack-main'].forEach(s=>$(s).checked=true);strokes=rec.strokes||[];$('#sale-title').textContent='Sale '+rec.id;show('sale');$('#sig-note').textContent=strokes.length?'Signed':'Sign with a finger';calc()}
-
-/* ---------- print ---------- */
-function printSale(r){const rows=r.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="r">${i.qty}</td><td class="r">${i.price!=null?money(i.price):'TBD'}</td><td class="r">${i.price!=null?money(i.price*i.qty):''}</td></tr>`).join('');
- const terms={preorder:'I am paying the flat fee above today for a preorder. If the final cost of my order comes out to less than the flat fee, the difference will be credited back to my account. The inspection statement below applies when I receive my item(s).',clearance:'I am buying the item(s) above as clearance or closet items. They may be used, older stock, prototypes or display pieces, and are sold as-is at the clearance price. I have inspected them at pickup and accept their condition. No preorder flat fee or credit-back applies to these items.',regular:''}[r.type];
- $('#print').innerHTML=`<h1>Magic Mouse Memories</h1><p>${esc(LBL[r.type])} · Sale ${esc(r.id)} · ${esc(new Date(r.created).toLocaleString())}</p>
- <div class="box"><b>${esc(r.name)}</b><br>${esc(r.phone)} ${r.phone&&r.email?' · ':''}${esc(r.email)}</div>
- <table><tr><th>Item</th><th class="r">Qty</th><th class="r">Each</th><th class="r">Amount</th></tr>${rows}<tr><td>Packaging: ${esc(r.pkg)}</td><td></td><td></td><td class="r">${money(r.pkgFee)}</td></tr><tr><th colspan="3">${r.type==='preorder'?'Final order cost':'Order total'}</th><th class="r">${r.total!=null?money(r.total):'TBD'}</th></tr></table>
- ${r.type==='preorder'?`<p><b>Flat fee paid today:</b> ${money(r.fee)}${r.credit?` · <b>Credit back:</b> ${money(r.credit)}`:''}${r.due?` · <b>Balance due:</b> ${money(r.due)}`:''}</p>`:''}
- ${terms?`<p>${esc(terms)}</p>`:''}
- <p>I have personally inspected the item(s) included in this purchase before completing it, including their visible condition, color, surface finish, and any fit or moving parts I was able to check. I accept their condition as inspected.</p><p>I understand these are 3D-printed items and that visible print layers and minor surface variations may be present. This acknowledgment does not mean I have tested properties or functions that were not demonstrated or inspected.</p><p>I was informed before payment that sales are final, with no returns or exchanges for change of mind, except as required by applicable law.</p>
- ${r.sig?`<p><img src="${r.sig}" alt="Signature"><br>Customer signature</p>`:''}
- <p>Charged today: ${r.paid!=null?money(r.paid):'—'} · Card ending ${esc(r.last4||'—')} · Square Receipt ID: ${esc(r.receipt||'—')} · Seller: ${esc(r.seller)}</p>${r.notes?`<p>Notes: ${esc(r.notes)}</p>`:''}`;
- const t=document.title;document.title=(r.name||'Sale')+' '+r.created.slice(0,10);setTimeout(()=>{window.print();document.title=t},60)}
-
-/* ---------- saved sales ---------- */
-let filt='all';$('#f-all').onclick=()=>{filt='all';renderSales()};$('#f-open').onclick=()=>{filt='open';renderSales()};
-function renderSales(){const all=getSales(),list=filt==='open'?all.filter(s=>s.type==='preorder'&&s.total==null):all;
- $('#f-all').style.borderColor=filt==='all'?'var(--brand)':'';$('#f-open').style.borderColor=filt==='open'?'var(--brand)':'';
- const credit=all.reduce((s,x)=>s+(x.credit||0),0),open=all.filter(s=>s.type==='preorder'&&s.total==null).length;
- $('#sales-sum').textContent=`${all.length} saved on this phone · ${open} open preorder${open===1?'':'s'} · ${money(credit)} in credits owed`;
- $('#sales').innerHTML=list.length?list.map(s=>`<div class="sale" data-id="${esc(s.id)}"><div class="who"><b>${esc(s.name)}</b><small><span class="pill p-${s.type}">${LBL[s.type]}</span> ${esc(new Date(s.created).toLocaleDateString([], {month:'short',day:'numeric'}))} · ${esc(s.items.map(i=>i.name).filter(Boolean).join(', '))}</small></div><div class="amt">${s.type==='preorder'?money(s.fee||0):s.total!=null?money(s.total):''}${s.credit?`<small class="credit">credit ${money(s.credit)}</small>`:s.due?`<small class="due">due ${money(s.due)}</small>`:s.type==='preorder'&&s.total==null?'<small style="color:var(--muted)">cost TBD</small>':''}</div></div>`).join(''):`<div class="empty">${filt==='open'?'No open preorders.':'No sales yet. Tap New sale to start.'}</div>`;
- $$('.sale').forEach(el=>el.onclick=()=>{const r=getSales().find(s=>s.id===el.dataset.id);if(r)load(r)})}
-$('#export').onclick=()=>{const all=getSales();if(!all.length){toast('No sales to export');return}const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const head=['Sale','Date','Type','Name','Phone','Email','Items','Packaging','Packaging charge','Order total','Flat fee','Credit back','Balance due','Charged today','Card last 4','Square Receipt ID','Seller','Notes'];
- const rows=all.map(s=>[s.id,s.created,LBL[s.type],s.name,s.phone,s.email,s.items.map(i=>`${i.qty} x ${i.name}${i.price!=null?' @ '+i.price.toFixed(2):''}`).join('; '),s.pkg,s.pkgFee,s.total??'',s.fee??'',s.credit||'',s.due||'',s.paid??'',s.last4,s.receipt,s.seller,s.notes].map(q).join(','));
- const b=new Blob([head.map(q).join(',')+'\n'+rows.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mmm-sales-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+/* ---------- account and wallet ---------- */
+// The wallet lives on the store credit page (wallet.html). This only reads it.
+const WAPI=(localStorage.getItem('mmm-wallet-api')||(location.hostname.endsWith('.pythonanywhere.com')?location.origin:'')).replace(/\/$/,'');
+async function loadWallet(){
+ let practice=false;
+ try{const c=await getJSON(WAPI+'/api/config');practice=c.environment!=='production'}catch(e){}
+ $('#practice-tag').hidden=$('#practice-note').hidden=!practice;$('#w-mode').hidden=!practice;
+ const tok=localStorage.getItem('mmm-wallet-token');if(!tok||!WAPI)return;
+ try{const r=await fetch(WAPI+'/api/wallet',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)return;const w=await r.json();
+  $('#w-out').hidden=true;$('#w-in').hidden=false;$('#w-name').textContent='Signed in as '+(w.customer&&w.customer.name||'you');
+  $('#w-avail').textContent=money(w.availableCents);$('#w-pend').textContent=money(w.pendingCents);
+  $('#hdr-wallet').textContent='Wallet';$('#cta-acct').textContent='Your wallet';$('#step-acct').textContent='Open your wallet';
+ }catch(e){}}
 
 /* ---------- add to home screen ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -331,15 +267,16 @@ function a2hsState(){$('#a2hs').hidden=standalone||localStorage.getItem('mmm-a2h
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#a2hs-go').textContent='Install';});
 $('#a2hs-go').onclick=async e=>{if(!bip)return;e.preventDefault();bip.prompt();try{const c=await bip.userChoice;if(c.outcome==='accepted'){localStorage.setItem('mmm-a2hs-hide','1');a2hsState()}}catch(x){}bip=null;$('#a2hs-go').textContent='Show me how'};
 window.addEventListener('appinstalled',()=>{localStorage.setItem('mmm-a2hs-hide','1');a2hsState()});
-$('#a2hs-no').onclick=()=>{localStorage.setItem('mmm-a2hs-hide','1');a2hsState();toast('You can still find the steps at the bottom of New sale')};
+$('#a2hs-no').onclick=()=>{localStorage.setItem('mmm-a2hs-hide','1');a2hsState();toast('You can still find the steps at the bottom of this page')};
 a2hsState();
 
 /* ---------- boot ---------- */
-addItem();setType('preorder');bellState();show(location.hash.slice(1)||'shop');loadFeed();
+bellState();loadFeed();loadWallet();
 setInterval(()=>{if(document.visibilityState==='visible')loadFeed()},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadFeed()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(window.MMMPush)MMMPush.resync().then(bellState);
 })();
 </script>
+<script src="shipping.js?v=1"></script>
 </body></html>
