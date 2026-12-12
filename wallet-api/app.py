@@ -645,6 +645,11 @@ import push  # noqa: E402
 
 push.init_app(app)
 
+# Estimated shipping (quotes only; never buys labels or moves money). See shipping.py.
+import shipping  # noqa: E402
+
+shipping.init_app(app, db, current_customer)
+
 
 @app.get("/api/admin/zelle/<mid>/bank-matches")
 def admin_zelle_bank_matches(mid):
