@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Magic Mouse Memories</title>
-<meta name="description" content="Magic Mouse Memories: preorders, shop items and closet finds. Get alerts when something new is posted.">
+<meta name="description" content="Magic Mouse Memories: unique 3D prints, mostly theme park and Disney inspired, that bring the magic home. Preorders, shop items and closet finds.">
 <meta name="theme-color" content="#e6dbf7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,19 +20,20 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sa
 body{min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,#2b206e,rgba(43,32,110,.92));backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.logo{width:40px;height:40px;border-radius:50%;flex:none;background:url(icon-192.png) center/cover}
-header .ttl{min-width:0;flex:1}header h1{font-size:18px;margin:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{display:block;color:var(--muted);font-size:12.5px}
+.logo{width:52px;height:52px;border-radius:50%;flex:none;background:url(icon-192.png) center/cover}
+header .ttl{min-width:0;flex:1}header h1{font-size:17px;margin:0;line-height:1.15}header small{display:block;color:var(--muted);font-size:12.5px}
 .hbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;text-decoration:none;font:700 14px var(--sans)}
 .bell{flex:none;position:relative;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:19px;cursor:pointer}
 .dot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--warn);color:#1a1300;font:700 11.5px/19px var(--sans);text-align:center}
 main{max-width:680px;margin:0 auto;padding:16px}
 section{margin-bottom:26px}
 h2{font-size:23px;margin:4px 2px 4px}.sub{color:var(--muted);margin:0 2px 14px;font-size:14.5px}
-.welcome{border-radius:24px;padding:22px 20px;margin-bottom:16px;background:linear-gradient(135deg,#d9cdf3,#f6dcea 60%,#d6f5e7);box-shadow:0 10px 26px rgba(119,89,196,.18);color:#3b2f63;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
-.welcome h2{font-size:26px;line-height:1.15;margin:0 0 8px;color:#3b2f63}
-.welcome p{margin:0;color:#4f4470;font-size:15.5px}
-.welcome img{width:86px;height:86px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 5px #b9a6ea}
-.cta{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.welcome{border-radius:28px;padding:26px 20px 22px;margin-bottom:16px;background:linear-gradient(135deg,#d9cdf3,#f6dcea 60%,#d6f5e7);box-shadow:0 10px 26px rgba(119,89,196,.18);color:#3b2f63;text-align:center}
+.welcome h2{font-size:28px;line-height:1.15;margin:14px 0 8px;color:#3b2f63}
+.welcome p{margin:0 auto;color:#4f4470;font-size:16px;max-width:30em}
+.welcome .w-lead{font:800 18px var(--round);color:#7759c4;margin-bottom:8px}
+.welcome img{width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 7px #b9a6ea,0 12px 30px rgba(119,89,196,.28);display:block;margin:0 auto}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;border:0;border-radius:14px;padding:12px 18px;font:700 16px var(--sans);color:#fff;background:linear-gradient(135deg,var(--brand2),var(--brand));cursor:pointer;text-decoration:none}
 .btn.ghost{background:#fff;border:1px solid #d8cbf2;color:#4f3a9a;box-shadow:none}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
@@ -73,25 +74,56 @@ h2{font-size:23px;margin:4px 2px 4px}.sub{color:var(--muted);margin:0 2px 14px;f
 .wallet .bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.wallet .bal div{background:var(--card2);border-radius:14px;padding:10px 12px}
 .wallet .bal b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.wallet .bal small{color:var(--muted);font-size:13px}
 .wallet p{margin:0;font-size:14.5px;color:var(--muted)}
-.kinds{display:grid;grid-template-columns:1fr;gap:10px}
-.kind{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
-.kind b{display:block;font-size:15.5px}.kind span{font-size:14px;color:var(--muted)}
-@media (min-width:560px){.kinds{grid-template-columns:1fr 1fr}}
 footer{max-width:680px;margin:0 auto;padding:6px 16px 20px;text-align:center;font-size:13px;color:var(--muted)}
 footer a{color:var(--muted)}footer p{margin:6px 0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;padding:12px 18px;border-radius:999px;font-weight:600;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (max-width:380px){.welcome{grid-template-columns:1fr}.welcome img{display:none}}
+
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
 <style>
 /* Home page touches on top of the shared pastel theme */
-.mini,.steps li,.wallet,.kind,.empty{box-shadow:var(--shadow)}
-.cats button,.kind{background:#fff}
+.mini,.steps li,.wallet,.empty{box-shadow:var(--shadow)}
+.cats button{background:#fff}
 .search{background:#fff;border-color:#ddd2ef}
 .hbtn{background:rgba(255,255,255,.7);color:#4f3a9a;border:1px solid rgba(155,132,217,.4)}
 .wallet .bal div{background:var(--lav-soft)}
 .post.new::after{background:var(--mint);color:var(--mint-ink)}
+/* Special News button */
+.newsbtn{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:16px 16px;border:0;border-radius:22px;cursor:pointer;text-align:left;font:inherit;color:#fff;
+ background:linear-gradient(120deg,#7759c4,#a8559a 55%,#e48bb4);background-size:200% 100%;animation:nbshift 8s ease-in-out infinite;box-shadow:0 10px 26px rgba(168,85,154,.35)}
+.newsbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-100%);animation:nbshine 4.5s ease-in-out infinite}
+.newsbtn .nb-ic{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.newsbtn .nb-tx{flex:1;min-width:0}.newsbtn b{display:block;font:800 19px var(--round);letter-spacing:.01em}.newsbtn small{display:block;font-size:13.5px;opacity:.92}
+.newsbtn .nb-go{flex:none;font-size:30px;line-height:1;opacity:.9}
+.newsbtn:active{transform:scale(.985)}
+@keyframes nbshift{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes nbshine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.newsbtn,.newsbtn::after{animation:none}}
+/* Section bars */
+.bars{display:grid;gap:10px}
+.sbar{display:flex;align-items:center;gap:14px;width:100%;padding:16px 14px;border-radius:20px;border:1px solid var(--line);cursor:pointer;text-align:left;font:inherit;color:var(--ink);box-shadow:var(--shadow)}
+.sbar .b-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:#fff}
+.sbar .b-tx{flex:1;min-width:0}.sbar b{display:block;font:800 18px var(--round)}.sbar b em{font-style:normal;font-weight:700;font-size:13px;opacity:.7;margin-left:4px}
+.sbar small{display:block;font-size:14px;color:#5a5373;line-height:1.35;margin-top:2px}
+.sbar .b-go{flex:none;font-size:28px;color:#8e7fc0}
+.b-pre{background:linear-gradient(120deg,#efe9fb,#e2d8f7)}.b-shop{background:linear-gradient(120deg,#fdf1f6,#f9e2ec)}.b-closet{background:linear-gradient(120deg,#e6f9f0,#d3f3e4)}
+.sbar:active{transform:scale(.99)}
+/* Vision and get started */
+.vision{border-radius:24px;padding:22px 18px;background:linear-gradient(160deg,#ffffff,#f3edfb);border:1px solid var(--line);box-shadow:var(--shadow)}
+.v-kick{margin:0 0 4px;font:800 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.vision h2{margin:0 0 8px;font-size:25px}.vision>p{margin:0 0 12px;color:#4a4360;font-size:15.5px}
+.v-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.v-list li{padding:10px 12px 10px 38px;position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:14.5px;color:#4a4360}
+.v-list li::before{content:"\2665";position:absolute;left:13px;top:10px;color:var(--brand)}
+.v-list b{color:var(--ink)}
+.vision .v-foot{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.v-cta{display:flex;gap:10px;flex-wrap:wrap}.v-cta .btn{flex:1 1 150px}
+.soon{display:inline-block;font-family:var(--sans);font-weight:800;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--mint);color:var(--mint-ink);letter-spacing:.04em;font-size:11px;vertical-align:1px}
+.start{border-radius:24px;padding:20px 18px;background:linear-gradient(135deg,#e6f9f0,#efe9fb);border:1px solid #cfe9dd;box-shadow:var(--shadow)}
+.start h2{margin:0 0 6px}.start p{margin:0 0 10px;color:#4a4360;font-size:15px}
+.start .s-note{font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#5a5373}
+.start .btn{width:100%}
 </style>
 </head>
 <body>
@@ -102,11 +134,25 @@ footer a{color:var(--muted)}footer p{margin:6px 0}
 
 <!-- WELCOME -->
 <div class="welcome">
-<div><h2>Welcome to Magic Mouse Memories</h2>
-<p>Everything we make, all in one place: new preorders, items ready to buy, and closet finds. Turn on alerts to hear the moment something new is posted.</p></div>
-<img src="icon-192.png" alt="Magic Mouse Memories logo" width="86" height="86">
-<div class="cta"><a class="btn" href="#browse">Browse items</a><a class="btn ghost" href="wallet.html" id="cta-acct">Create your account</a></div>
+<img src="icon-512.png" alt="Magic Mouse Memories logo" width="150" height="150">
+<h2>Welcome to Magic Mouse Memories</h2>
+<p class="w-lead">Unique 3D prints that bring the magic home to families.</p>
+<p>Most of what we make is inspired by theme parks, especially Disney, reimagined in creative new ways to make you smile. Find it all in one place: new preorders, items ready to buy, and closet finds.</p>
+<div class="cta"><a class="btn" href="#sections">Start browsing</a></div>
 </div>
+
+<!-- NEWS: the special button -->
+<button type="button" class="newsbtn" id="news-btn" data-cat="news"><span class="nb-ic" aria-hidden="true">&#128227;</span><span class="nb-tx"><b>News &amp; updates</b><small id="news-sub">Announcements, drops and what's coming next</small></span><span class="nb-go" aria-hidden="true">&rsaquo;</span></button>
+
+<!-- SECTIONS: separate bars -->
+<section id="sections">
+<h2>Shop by section</h2><p class="sub">Three ways to find something you love.</p>
+<div class="bars">
+<button type="button" class="sbar b-pre" data-cat="preorder"><span class="b-ic" aria-hidden="true">&#128197;</span><span class="b-tx"><b>Preorders <em id="b-preorder"></em></b><small>Reserve new pieces before they're made. Each one shows when preorders close.</small></span><span class="b-go" aria-hidden="true">&rsaquo;</span></button>
+<button type="button" class="sbar b-shop" data-cat="regular"><span class="b-ic" aria-hidden="true">&#10024;</span><span class="b-tx"><b>Ready to buy <em id="b-regular"></em></b><small>Finished items, made and waiting for a new home.</small></span><span class="b-go" aria-hidden="true">&rsaquo;</span></button>
+<button type="button" class="sbar b-closet" data-cat="clearance"><span class="b-ic" aria-hidden="true">&#128230;</span><span class="b-tx"><b>Closet finds <em id="b-clearance"></em></b><small>Older stock, prototypes and display pieces, sold as-is at clearance prices.</small></span><span class="b-go" aria-hidden="true">&rsaquo;</span></button>
+</div>
+</section>
 
 <div class="a2hs" id="a2hs" hidden><p><b>Add to Home Screen</b>Opens full screen like an app, and lets your iPhone show new-item alerts.</p><a class="go" id="a2hs-go" href="install.html">Show me how</a><button class="no" id="a2hs-no" type="button" aria-label="Hide this">&times;</button></div>
 <div class="notify" id="notify-card"><p><b>Get notified</b>We'll alert you when a new preorder, shop item or closet piece is posted.</p><button class="btn sm" id="notify-btn" type="button">Turn on</button></div>
@@ -132,30 +178,50 @@ footer a{color:var(--muted)}footer p{margin:6px 0}
 <div class="feed" id="feed"><div class="empty">Loading…</div></div>
 </section>
 
-<!-- WHAT YOU'LL FIND -->
-<section id="kinds">
-<h2>What you'll find</h2>
-<div class="kinds">
-<button type="button" class="kind" data-cat="preorder"><b>Preorders</b><span>Reserve new pieces before they're made. Each one shows when preorders close.</span></button>
-<button type="button" class="kind" data-cat="regular"><b>Shop</b><span>Made items at their regular price.</span></button>
-<button type="button" class="kind" data-cat="clearance"><b>Closet</b><span>Used, older stock, prototype or display pieces, sold as-is at clearance prices.</span></button>
-<button type="button" class="kind" data-cat="news"><b>News</b><span>Announcements and updates from the shop.</span></button>
+<!-- VISION -->
+<section id="vision">
+<div class="vision">
+<p class="v-kick">Our vision <span class="soon">Coming soon</span></p>
+<h2>A digital marketplace for makers</h2>
+<p><b>Be part of a growing small business.</b> We started by sharing the 3D prints we make. Where we're headed is bigger: a friendly online community where crafters and small businesses can show their work, take preorders and sell to people who love handmade things. Our whole Magic Mouse Memories storefront will live here, alongside other makers as they join.</p>
+<ul class="v-list">
+<li><b>A wallet for Magic Mouse Memories.</b> The wallet will be how you buy from us. Add money ahead of time, then pay for items, preorders and shipping from your balance, online or at our market table. You can even reserve a preorder while your deposit is on its way, with one week to fund it.</li>
+<li><b>One wallet, many shops.</b> As other small businesses join, the same balance will work in their shops too.</li>
+<li><b>Made by real people.</b> Everyone signs up with their real name, so you always know who you're dealing with.</li>
+<li><b>First looks for regulars.</b> Alerts for new drops and early access to preorders before they sell out.</li>
+</ul>
+<p class="v-foot">We're building this step by step. Sign up and turn on notifications to hear about each new piece, and each new feature, as we grow.</p>
+<div class="v-cta"><a class="btn" href="wallet.html">Sign up</a><button type="button" class="btn ghost" id="v-notify">Turn on notifications</button></div>
+</div>
+</section>
+
+<!-- GET STARTED -->
+<section id="start">
+<div class="start">
+<h2>Get started</h2>
+<p>Create your free account with your real first and last name and your email. If you own a business, you can add its name too.</p>
+<p class="s-note">Please use your official name, the one on your ID or bank account. Made-up names and nicknames aren't accepted, so everyone here can trust who they're dealing with.</p>
+<a class="btn" href="wallet.html" id="cta-acct">Create your account</a>
 </div>
 </section>
 
 <!-- HOW IT WORKS -->
 <section id="how">
-<h2>How it works</h2><p class="sub">Your account holds a wallet you top up ahead of time, then spend on items and preorders.</p>
+<h2>How the wallet works <span class="soon">Coming soon</span></h2><p class="sub">Your wallet will be the only way to buy from our shop. Top it up ahead of time, then pay for items and preorders from your balance, and later at other small shops in the community.</p>
 <ol class="steps">
-<li><b>Create your account</b><p>Sign up with your name and email on the store credit page. Your wallet comes with it.</p><div class="act"><a class="btn sm ghost" href="wallet.html" id="step-acct">Create your account</a></div></li>
-<li><b>Add funds to your wallet <span class="tag" id="practice-tag" hidden>PRACTICE MODE</span></b><p>Money you add shows as pending until it clears. Then it's yours to spend.</p><p id="practice-note" hidden style="margin-top:6px">Right now the wallet is in practice mode: it isn't connected to a bank, and no real money moves.</p></li>
-<li><b>Buy and preorder with your balance</b><p>A purchase needs enough cleared funds in your wallet to cover it. Shipping is estimated separately, to the address on your account.</p><p style="margin-top:6px">Checkout with your wallet isn't open on the site yet. Turn on alerts to hear when it is.</p></li>
+<li><b>Create your account</b><p>Your real first and last name and your email, plus your business name if you have one. Your wallet comes with it.</p><div class="act"><a class="btn sm ghost" href="wallet.html" id="step-acct">Create your account</a></div></li>
+<li><b>Add funds to your wallet <span class="tag" id="practice-tag" hidden>PRACTICE MODE</span></b><p>Money you add shows as pending until we confirm it has arrived. Only confirmed funds can be spent.</p><p id="practice-note" hidden style="margin-top:6px">Right now the wallet is in practice mode: it isn't connected to a bank, and no real money moves.</p></li>
+<li><b>Reserve a preorder while your deposit is pending</b><p>You can hold your spot on a preorder while your deposit is still on its way. You'll have one week to fund a reserved preorder. It's paid, and your spot confirmed, only once the funds are confirmed in your wallet.</p></li>
+<li><b>Buy with your confirmed balance</b><p>Items ready to buy and closet finds are paid from confirmed funds only.</p></li>
+<li><b>Shipping is separate from the item price</b><p>We usually ship with USPS. At checkout you'll pay an estimated shipping amount. If the actual postage costs less, the difference goes straight back into your wallet.</p></li>
+<li><b>Pay for preorders a little at a time</b><p>We're planning to let you pay off a preorder in small amounts before it ships, so you don't have to pay it all at once.</p></li>
 </ol>
+<p class="catnote">These are our plans for the wallet. Checkout with it isn't open yet, and none of these payment options work today. Turn on alerts to hear the moment they do.</p>
 </section>
 
 <!-- YOUR WALLET -->
 <section id="wallet">
-<h2>Your wallet</h2>
+<h2>Your wallet <span class="soon">Coming soon</span></h2>
 <div class="wallet" id="w-out"><p>Create your account to get a wallet. You'll see your balance here.</p><div class="act" style="margin-top:12px"><a class="btn sm" href="wallet.html">Create your account</a></div></div>
 <div class="wallet" id="w-in" hidden><p id="w-name">Signed in</p>
 <div class="bal"><div><small>Ready to spend</small><b id="w-avail">$0.00</b></div><div><small>Pending</small><b id="w-pend">$0.00</b></div></div>
@@ -193,10 +259,11 @@ function isNew(i){return seen&&!seen.includes(i.id)}
 function matches(i){if(cat!=='all'&&i.type!==cat)return false;if(!query)return true;return (i.title+' '+(i.text||'')+' '+(i.options||'')).toLowerCase().includes(query)}
 function post(i){
  const buyable=i.type!=='news'&&i.price&&!(i.qty!=null&&+i.qty===0);
- return `<article class="post${isNew(i)?' new':''}" id="item-${esc(i.id)}"><div class="meta"><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><time>${esc(fmtDate(i.posted))}</time></div>${(i.images||[]).length?`<div class="pics">${i.images.map((m,n)=>`<img src="${esc(API+m.url)}" alt="${esc(i.title)}${n?' photo '+(n+1):''}" loading="lazy" ${m.width?`width="${+m.width}" height="${+m.height}"`:''}>`).join('')}</div>`:''}${i.video&&i.video.url?`<video class="pvid" src="${esc(API+i.video.url)}" controls playsinline preload="metadata"></video>`:''}<h4>${esc(i.title)}</h4>${i.text?`<p class="desc">${esc(i.text)}</p>`:''}${i.options?`<p class="opts"><b>Options:</b> ${esc(i.options)}</p>`:''}${i.price||i.closes||i.qty!=null?`<div class="buyline">${i.price?`<span class="price">${esc(i.price)}</span>`:'<span></span>'}<small>${i.closes?'Preorders close '+esc(new Date(i.closes+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})):''}${i.closes&&i.qty!=null?' \u00b7 ':''}${i.qty!=null?(+i.qty?esc(i.qty)+' available':'Sold out'):''}</small></div>`:''}${buyable?`<p class="howbuy">Paid from your wallet balance once checkout opens. <a href="#how">How it works</a></p>`:''}</article>`}
+ return `<article class="post${isNew(i)?' new':''}" id="item-${esc(i.id)}"><div class="meta"><span class="pill p-${esc(i.type)}">${esc(LBL[i.type]||'News')}</span><time>${esc(fmtDate(i.posted))}</time></div>${(i.images||[]).length?`<div class="pics">${i.images.map((m,n)=>`<img src="${esc(API+m.url)}" alt="${esc(i.title)}${n?' photo '+(n+1):''}" loading="lazy" ${m.width?`width="${+m.width}" height="${+m.height}"`:''}>`).join('')}</div>`:''}${i.video&&i.video.url?`<video class="pvid" src="${esc(API+i.video.url)}" controls playsinline preload="metadata"></video>`:''}<h4>${esc(i.title)}</h4>${i.text?`<p class="desc">${esc(i.text)}</p>`:''}${i.options?`<p class="opts"><b>Options:</b> ${esc(i.options)}</p>`:''}${i.price||i.closes||i.qty!=null?`<div class="buyline">${i.price?`<span class="price">${esc(i.price)}</span>`:'<span></span>'}<small>${i.closes?'Preorders close '+esc(new Date(i.closes+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})):''}${i.closes&&i.qty!=null?' \u00b7 ':''}${i.qty!=null?(+i.qty?esc(i.qty)+' available':'Sold out'):''}</small></div>`:''}${buyable?`<p class="howbuy">Bought with your wallet balance only, once wallet checkout opens. <a href="#how">How it works</a></p>`:''}</article>`}
 function renderFeed(){
  const counts={all:feed.length,preorder:0,regular:0,clearance:0,news:0};feed.forEach(i=>{if(counts[i.type]!=null)counts[i.type]++});
- Object.keys(counts).forEach(k=>{const e=$('#n-'+k);if(e)e.textContent=feed.length?' '+counts[k]:''});
+ Object.keys(counts).forEach(k=>{const e=$('#n-'+k);if(e)e.textContent=feed.length?' '+counts[k]:'';const b=$('#b-'+k);if(b)b.textContent=feed.length?'('+counts[k]+')':''});
+ const ln=feed.find(i=>i.type==='news');$('#news-sub').textContent=ln?'Latest: '+ln.title:'Announcements, drops and what\u2019s coming next';
  $$('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
  $('#catnote').textContent=NOTE[cat];
  const list=feed.filter(matches);
@@ -207,7 +274,7 @@ function renderFeed(){
 }
 function setCat(c,scroll){cat=c;renderFeed();if(scroll)document.getElementById('browse').scrollIntoView()}
 $$('#cats button').forEach(b=>b.onclick=()=>setCat(b.dataset.cat));
-$$('.kind').forEach(b=>b.onclick=()=>setCat(b.dataset.cat,true));
+$$('.sbar,#news-btn').forEach(b=>b.onclick=()=>{query='';$('#q').value='';setCat(b.dataset.cat,true)});
 let qT;$('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{query=e.target.value.trim().toLowerCase();renderFeed()},150)});
 
 function unseen(){return seen?feed.filter(i=>!seen.includes(i.id)):[]}
@@ -229,7 +296,7 @@ async function loadFeed(){let d;try{const [c,old]=await Promise.allSettled([getJ
 
 /* ---------- alerts ---------- */
 const pushOn=()=>('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('mmm-push')==='on';
-function bellState(){const granted=('Notification' in window)&&Notification.permission==='granted';const on=pushOn()||(granted&&!(window.MMMPush&&MMMPush.supported()));$('#bell').classList.toggle('on',on);$('#notify-card').hidden=on;}
+function bellState(){const granted=('Notification' in window)&&Notification.permission==='granted';const on=pushOn()||(granted&&!(window.MMMPush&&MMMPush.supported()));$('#bell').classList.toggle('on',on);$('#notify-card').hidden=on;const v=$('#v-notify');if(v){v.disabled=on;v.textContent=on?'Notifications are on':'Turn on notifications'}}
 async function enableNotify(){
  const M=window.MMMPush;
  try{
@@ -243,7 +310,7 @@ async function enableNotify(){
   else if(e.code==='home')toast('Add this app to your Home Screen first (Share \u203a Add to Home Screen), then open it from there');
   else toast(e.message||'Couldn\u2019t turn on alerts. Try again.');}
 }
-$('#notify-btn').onclick=enableNotify;
+$('#notify-btn').onclick=enableNotify;$('#v-notify').onclick=enableNotify;
 $('#bell').onclick=()=>{if(!$('#notify-card').hidden||!('Notification' in window)||Notification.permission!=='granted')enableNotify();else document.getElementById('new').scrollIntoView()};
 
 /* ---------- account and wallet ---------- */
@@ -257,7 +324,7 @@ async function loadWallet(){
  try{const r=await fetch(WAPI+'/api/wallet',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});if(!r.ok)return;const w=await r.json();
   $('#w-out').hidden=true;$('#w-in').hidden=false;$('#w-name').textContent='Signed in as '+(w.customer&&w.customer.name||'you');
   $('#w-avail').textContent=money(w.availableCents);$('#w-pend').textContent=money(w.pendingCents);
-  $('#hdr-wallet').textContent='Wallet';$('#cta-acct').textContent='Your wallet';$('#step-acct').textContent='Open your wallet';
+  $('#hdr-wallet').textContent='Wallet';$('#cta-acct').textContent='Open your wallet';$('#step-acct').textContent='Open your wallet';
  }catch(e){}}
 
 /* ---------- add to home screen ---------- */

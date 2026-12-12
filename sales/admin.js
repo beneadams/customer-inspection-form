@@ -416,7 +416,7 @@ async function searchCustomers(){
     const j = await api('/api/admin/customers?q=' + encodeURIComponent(q));
     $('#z-test').hidden = !j.testMode;
     const list = j.customers.filter(c => !zCust || c.id !== zCust.id);
-    $('#z-custs').innerHTML = list.length ? list.slice(0, 6).map(c => `<button type="button" class="cust" data-id="${esc(c.id)}"><b>${esc(c.name)}</b>
+    $('#z-custs').innerHTML = list.length ? list.slice(0, 6).map(c => `<button type="button" class="cust" data-id="${esc(c.id)}"><b>${esc(c.name)}${c.business ? ' · ' + esc(c.business) : ''}</b>
       <small>${esc(c.email || 'No email')} · ${usd(c.availableCents)} available${c.pendingCents ? ' · ' + usd(c.pendingCents) + ' pending' : ''}</small></button>`).join('')
       : `<p class="hint">${q ? 'No customer matches that.' : 'No customers yet. A customer gets an account when they set up store credit.'}</p>`;
     $$('#z-custs .cust').forEach(b => b.addEventListener('click', () => pickCustomer(j.customers.find(c => c.id === b.dataset.id))));
@@ -424,7 +424,7 @@ async function searchCustomers(){
 }
 function pickCustomer(c){
   zCust = c; zKey = newKey();
-  $('#z-picked').innerHTML = c ? `<div class="cust on"><b>${esc(c.name)}</b><small>${esc(c.email || 'No email')} · ${usd(c.availableCents)} available${c.pendingCents ? ' · ' + usd(c.pendingCents) + ' pending' : ''}</small></div>
+  $('#z-picked').innerHTML = c ? `<div class="cust on"><b>${esc(c.name)}${c.business ? ' · ' + esc(c.business) : ''}</b><small>${esc(c.email || 'No email')} · ${usd(c.availableCents)} available${c.pendingCents ? ' · ' + usd(c.pendingCents) + ' pending' : ''}</small></div>
     <button class="link" type="button" id="z-unpick">Choose someone else</button>` : '';
   $('#z-custs').hidden = !!c; $('#z-q').closest('label').hidden = !!c;
   if (c) $('#z-unpick').addEventListener('click', () => { pickCustomer(null); searchCustomers(); });

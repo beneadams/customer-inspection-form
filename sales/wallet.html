@@ -41,6 +41,7 @@ input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(123,92,255,.25)
 .summary .total{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;color:var(--ink);font-weight:700}.summary .total+b{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-size:19px}
 .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;font:700 17px var(--sans);margin-top:14px;cursor:pointer;box-shadow:0 8px 22px rgba(214,51,132,.3)}
 .btn:disabled{opacity:.45;box-shadow:none;cursor:default}.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;font-size:15px;padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:340px){.two{grid-template-columns:1fr}}
 .fine{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0}
 .msg{padding:11px 13px;border-radius:12px;margin-top:12px;font-size:14.5px}.msg.ok{background:rgba(47,191,113,.13);border:1px solid rgba(47,191,113,.5);color:#8ff0bb}.msg.bad{background:rgba(255,93,108,.13);border:1px solid rgba(255,93,108,.55);color:#ffb3ba}.msg.wait{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.5);color:#ffd27e}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px;font-variant-numeric:tabular-nums}.row:first-child{border-top:0}.row small{color:var(--muted);display:block}
@@ -56,11 +57,15 @@ input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(123,92,255,.25)
 <div class="msg bad" id="noserver" hidden>The credit server isn't connected. Open this page with <code>?api=</code> and the server address.</div>
 
 <div id="join" hidden>
-<h2>Set up store credit</h2><p class="sub">Add money once, then use it for items, preorders and shipping.</p>
+<h2>Create your account</h2><p class="sub">Your account comes with a wallet. Add money once, then use it for items, preorders and shipping.</p>
 <div class="card"><h3>Your details</h3>
-<label>Your name<input id="j-name" autocomplete="name"></label>
-<label>Email<input id="j-email" type="email" autocomplete="email"></label>
-<button class="btn" id="j-go" type="button">Continue</button></div></div>
+<p class="fine" style="text-align:left;margin:4px 0 0">Use your real, legal first and last name, as it appears on your ID or bank account. Nicknames and made-up names aren't accepted: every account here belongs to a real person.</p>
+<div class="two"><label>First name<input id="j-first" autocomplete="given-name" autocapitalize="words" required></label>
+<label>Last name<input id="j-last" autocomplete="family-name" autocapitalize="words" required></label></div>
+<label>Email<input id="j-email" type="email" autocomplete="email" inputmode="email" required></label>
+<label>Business name <span style="opacity:.8">(optional)</span><input id="j-biz" autocomplete="organization" autocapitalize="words" placeholder="Only if you own a business"></label>
+<label class="check"><input type="checkbox" id="j-real"><span>This is my real, legal name, and I'm the person this account is for.</span></label>
+<button class="btn" id="j-go" type="button">Create account</button></div></div>
 
 <div id="acct" hidden>
 <div class="card hero"><h3 id="hello">Your credit</h3>
@@ -115,7 +120,11 @@ async function load(){try{render(await api('/api/wallet'));$('#acct').hidden=fal
 function ready(){cents=$('#amt').value?Math.round(parseFloat($('#amt').value)*100):cents;$('#pay').disabled=!(ach&&cents>=conf.minCents&&cents<=conf.maxCents&&$('#agree').checked&&$('#holder').value.trim())}
 $('#amts').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#amts button').forEach(x=>x.classList.toggle('on',x===b));cents=+b.dataset.c;$('#amt').value='';ready()};
 ['#amt','#holder'].forEach(s=>$(s).oninput=()=>{if(s==='#amt')document.querySelectorAll('#amts button').forEach(x=>x.classList.remove('on'));ready()});$('#agree').onchange=ready;
-$('#j-go').onclick=async()=>{try{const r=await api('/api/customers',{method:'POST',body:JSON.stringify({name:$('#j-name').value,email:$('#j-email').value})});localStorage.setItem(TOK,r.token);$('#holder').value=r.name;load()}catch(e){alert(e.message)}};
+$('#j-go').onclick=async()=>{const f=$('#j-first').value.trim(),l=$('#j-last').value.trim(),em=$('#j-email').value.trim();
+ const miss=[];if(!f)miss.push('first name');if(!l)miss.push('last name');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))miss.push('a valid email');
+ if(miss.length){alert('Please add your '+miss.join(', ')+'.');return}
+ if(!$('#j-real').checked){alert('Please confirm that this is your real, legal name.');return}
+ try{const r=await api('/api/customers',{method:'POST',body:JSON.stringify({firstName:f,lastName:l,email:em,businessName:$('#j-biz').value.trim(),nameConfirmed:true})});localStorage.setItem(TOK,r.token);$('#holder').value=r.name;load()}catch(e){alert(e.message)}};
 $('#refresh').onclick=async()=>{const w=window._w;for(const t of (w?w.topups:[]).filter(t=>t.status==='PENDING'))await api(`/api/topups/${t.id}/refresh`,{method:'POST'}).catch(()=>{});load()};
 async function onToken(ev){const {tokenResult,error}=ev.detail;
  if(error||!tokenResult||tokenResult.status!=='OK'){show('The bank connection was closed or failed. Nothing was charged.','bad');$('#pay').disabled=false;return}
@@ -147,5 +156,6 @@ function upd(){const on=q('#amts button.on'),t=q('#amt').value.trim();const c=t?
  const miss=[];if(!(c>0))miss.push('choose an amount');if(!q('#holder').value.trim())miss.push('add the account name');if(!q('#agree').checked)miss.push('agree to the terms');
  q('#pay-hint').textContent=miss.length?'To continue, '+miss.join(', ')+'.':'Next, Square opens your bank sign-in.';}
 ['input','change','click'].forEach(e=>document.addEventListener(e,()=>setTimeout(upd,0)));upd();})();
-</script></body></html>
+</script><script src="shipping.js?v=1"></script>
+</body></html>
 

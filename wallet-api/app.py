@@ -11,6 +11,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import os
 import secrets
 import sqlite3
@@ -81,7 +82,26 @@ def db():
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys=ON")
         g.db.executescript(SCHEMA)
+        _migrate(g.db)
     return g.db
+
+
+_MIGRATED = set()
+
+
+def _migrate(c):
+    """Add optional profile columns to customers (first/last name, business name) once per database."""
+    key = cfg("WALLET_DB", "wallet.sqlite3")
+    if key in _MIGRATED:
+        return
+    have = {r[1] for r in c.execute("PRAGMA table_info(customers)")}
+    for col in ("first_name", "last_name", "business_name"):
+        if col not in have:
+            try:
+                c.execute("ALTER TABLE customers ADD COLUMN %s TEXT" % col)
+            except sqlite3.OperationalError:
+                pass  # another worker added it first
+    _MIGRATED.add(key)
 
 
 @contextmanager
@@ -260,14 +280,30 @@ def config():
 @app.post("/api/customers")
 def create_customer():
     b = request.get_json(force=True, silent=True) or {}
-    name = (b.get("name") or "").strip()[:80]
-    if not name:
-        return err("Name is required")
+    email = (b.get("email") or "").strip()[:120]
+    first = " ".join((b.get("firstName") or "").split())[:40]
+    last = " ".join((b.get("lastName") or "").split())[:40]
+    business = " ".join((b.get("businessName") or "").split())[:80]
+    if "firstName" in b or "lastName" in b:
+        # Sign-up page: real first and last name, a working email, and a promise the name is real.
+        if not first or not last:
+            return err("Enter your first and last name")
+        if any(ch.isdigit() for ch in first + last) or not any(ch.isalpha() for ch in first) or not any(ch.isalpha() for ch in last):
+            return err("Use your real first and last name, letters only")
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+            return err("Enter a valid email address")
+        if b.get("nameConfirmed") is not True:
+            return err("Confirm that this is your real, legal name")
+        name = (first + " " + last)[:80]
+    else:
+        name = (b.get("name") or "").strip()[:80]
+        if not name:
+            return err("Name is required")
     token = secrets.token_urlsafe(32)
     cid = "cus_" + uuid.uuid4().hex[:16]
-    db().execute("INSERT INTO customers(id,token_hash,name,email,created) VALUES(?,?,?,?,?)",
-                 (cid, hash_token(token), name, (b.get("email") or "").strip()[:120], now()))
-    return jsonify(id=cid, token=token, name=name), 201
+    db().execute("INSERT INTO customers(id,token_hash,name,email,created,first_name,last_name,business_name) VALUES(?,?,?,?,?,?,?,?)",
+                 (cid, hash_token(token), name, email, now(), first or None, last or None, business or None))
+    return jsonify(id=cid, token=token, name=name, businessName=business), 201
 
 
 def wallet_json(cust):
@@ -276,7 +312,7 @@ def wallet_json(cust):
     tops = [dict(r) for r in c.execute("SELECT id,amount_cents,method,status,error,created,updated FROM topups WHERE customer_id=? ORDER BY created DESC LIMIT 20", (cust["id"],))]
     hist = [dict(r) for r in c.execute("SELECT delta_cents,kind,note,created FROM ledger WHERE customer_id=? ORDER BY id DESC LIMIT 50", (cust["id"],))]
     zelle = [dict(r) for r in c.execute("SELECT amount_cents,status,reported_at AS created FROM manual_payments WHERE customer_id=? AND status<>'NOT_RECEIVED' ORDER BY reported_at DESC LIMIT 20", (cust["id"],))]
-    return dict(customer={"id": cust["id"], "name": cust["name"]}, availableCents=avail,
+    return dict(customer={"id": cust["id"], "name": cust["name"], "businessName": cust["business_name"] or ""}, availableCents=avail,
                 pendingCents=pending, topups=tops, history=hist, zelle=zelle)
 
 
@@ -451,11 +487,12 @@ def _ref_key(ref):
 
 
 def _customer_brief(cid):
-    r = db().execute("SELECT id,name,email FROM customers WHERE id=?", (cid,)).fetchone()
+    r = db().execute("SELECT id,name,email,business_name FROM customers WHERE id=?", (cid,)).fetchone()
     if not r:
         return None
     avail, pending = balances(cid)
-    return dict(id=r["id"], name=r["name"], email=r["email"] or "", availableCents=avail, pendingCents=pending)
+    return dict(id=r["id"], name=r["name"], email=r["email"] or "", business=r["business_name"] or "",
+                availableCents=avail, pendingCents=pending)
 
 
 def _manual_json(r):
@@ -480,8 +517,8 @@ def admin_customers():
         return e
     q = (request.args.get("q") or "").strip().lower()[:80]
     like = "%" + q.replace("%", "").replace("_", "") + "%"
-    rows = db().execute("SELECT id FROM customers WHERE lower(name) LIKE ? OR lower(COALESCE(email,'')) LIKE ? OR id=? "
-                        "ORDER BY name COLLATE NOCASE LIMIT 30", (like, like, q)).fetchall()
+    rows = db().execute("SELECT id FROM customers WHERE lower(name) LIKE ? OR lower(COALESCE(email,'')) LIKE ? OR lower(COALESCE(business_name,'')) LIKE ? OR id=? "
+                        "ORDER BY name COLLATE NOCASE LIMIT 30", (like, like, like, q)).fetchall()
     return jsonify(customers=[_customer_brief(r["id"]) for r in rows], testMode=env() != "production")
 
 
