@@ -81,7 +81,7 @@ footer a{color:var(--muted)}footer p{margin:6px 0}
 
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
-<link rel="stylesheet" href="community.css?v=1">
+<link rel="stylesheet" href="community.css?v=2">
 <style>
 /* Home page touches on top of the shared pastel theme */
 .mini,.steps li,.wallet,.empty{box-shadow:var(--shadow)}
@@ -138,8 +138,9 @@ footer a{color:var(--muted)}footer p{margin:6px 0}
 <img src="icon-512.png" alt="Magic Mouse Memories logo" width="150" height="150">
 <h2>Welcome to Magic Mouse Memories</h2>
 <p class="w-lead">Unique 3D prints that bring the magic home to families.</p>
-<p>Most of what we make is inspired by theme parks, reimagined in creative new ways to make you smile. Find it all in one place: new preorders, items ready to buy, and closet finds.</p>
-<div class="cta"><a class="btn" href="#sections">Start browsing</a></div>
+<p class="w-guest">Join free to see our preorders, ready-to-buy items and closet finds. Nothing to pay until you buy something.</p>
+<p class="w-member">Inspired by theme parks, reimagined to make you smile. New preorders, items ready to buy and closet finds, all in one place.</p>
+<div class="cta"><a class="btn w-guest" href="wallet.html" id="w-join">Join free</a><a class="btn w-member" href="#sections">Start browsing</a><button type="button" class="btn ghost" id="w-menu" aria-haspopup="dialog" aria-controls="cm-panel">Menu</button></div>
 </div>
 
 <!-- NEWS: the special button -->
@@ -347,5 +348,5 @@ if(window.MMMPush)MMMPush.resync().then(bellState);
 })();
 </script>
 <script src="shipping.js?v=1"></script>
-<script src="community.js?v=1"></script>
+<script src="community.js?v=2"></script>
 </body></html>

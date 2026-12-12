@@ -39,26 +39,53 @@
   var EMOJI = { item: '\u2728', plan: '\uD83D\uDDD3\uFE0F', showcase: '\uD83C\uDFA8' };
 
   /* ---------------- page hooks: header button, side tab, home teaser ---------------- */
+  var holder, lockCard;
   function hooks() {
     var hdr = document.querySelector('header');
     if (hdr) {
-      var b = el('button', { type: 'button', class: 'cm-hbtn', id: 'cm-open', 'aria-label': 'Community: how to join, what is coming, share ideas', 'aria-haspopup': 'dialog', 'aria-controls': 'cm-panel', onclick: function () { openPanel('join'); } }, [el('span', { class: 'cm-ic', 'aria-hidden': 'true', text: '\u2728' }), el('span', { class: 'cm-lbl', text: 'Community' })]);
+      var b = el('button', { type: 'button', class: 'cm-hbtn', id: 'cm-open', 'aria-haspopup': 'dialog', 'aria-controls': 'cm-panel', 'aria-label': 'Menu: join, our vision, how buying works, ideas', onclick: function () { openPanel('menu'); } }, [el('span', { class: 'cm-ic', 'aria-hidden': 'true', text: '\u2630' }), el('span', { class: 'cm-lbl', text: 'Menu' })]);
       var w = document.getElementById('hdr-wallet');
       hdr.insertBefore(b, w || hdr.lastChild);
     }
-    document.body.appendChild(el('button', { type: 'button', class: 'cm-edge', 'aria-label': 'Open the community panel: how to join, what is coming, share ideas', onclick: function () { openPanel('join'); } }, [el('span', { text: 'Join \u00b7 Ideas \u00b7 Plans' })]));
+    var wm = document.getElementById('w-menu'); if (wm) wm.onclick = function () { openPanel('menu'); };
+    // The long reads (vision, get started, how the wallet works, your wallet) live in the menu now.
+    holder = el('div', { id: 'cm-holder', hidden: true });
+    document.body.appendChild(holder);
+    ['vision', 'start', 'how', 'wallet'].forEach(function (id) { var n = document.getElementById(id); if (n) { n.setAttribute('data-cm-moved', ''); holder.appendChild(n); } });
+    // Members-only card, shown instead of the items to people who haven't joined.
+    var secs = document.getElementById('sections');
+    lockCard = el('section', { class: 'cm-lock', id: 'members-only', 'aria-labelledby': 'cm-lock-h' }, [
+      el('div', { class: 'cm-lock-ic', 'aria-hidden': 'true', text: '\uD83D\uDD12' }),
+      el('h2', { id: 'cm-lock-h', text: 'Members see everything' }),
+      el('p', { text: 'Join free to see every item, preorder and closet find, heart what you love and send us ideas.' }),
+      el('ul', { class: 'cm-lock-list' }, [el('li', { text: 'Free to join' }), el('li', { text: 'No card needed' }), el('li', { text: 'Nothing to pay until you buy' })]),
+      el('div', { class: 'cta' }, [el('a', { class: 'btn', href: 'wallet.html', text: 'Join free' }), el('button', { type: 'button', class: 'btn ghost', onclick: function () { openPanel('join'); } }, ['How joining works'])]),
+      el('p', { class: 'cm-lock-in' }, ['Already joined? ', el('a', { href: 'wallet.html', text: 'Sign in' })])]);
+    if (secs) secs.parentNode.insertBefore(lockCard, secs.nextSibling);
+    // Guests: section bars, News and item links open the join screen instead of the items.
+    document.addEventListener('click', function (e) {
+      if (!document.body.classList.contains('mmm-guest')) return;
+      var t = e.target.closest && e.target.closest('#sections [data-cat], #news-btn, #cats [data-cat], a[href="#sections"], a[href^="#item-"]');
+      if (!t || (panel && panel.contains(t))) return;
+      e.preventDefault(); e.stopImmediatePropagation(); openPanel('join');
+    }, true);
     var news = document.getElementById('news-btn');
     if (news) {
       var t = el('section', { class: 'cm-teaser', id: 'community', 'aria-labelledby': 'cm-t-h' }, [
         el('p', { class: 'cm-kick', text: 'Community' }),
         el('h2', { id: 'cm-t-h', text: 'Coming up: heart what you love' }),
-        el('p', { class: 'sub', text: 'See what we are making next and what our community is creating. Signed-up customers can heart a favorite, leave a short comment, or send us an idea.' }),
-        el('div', { class: 'cm-row', id: 'cm-t-row' }, [el('p', { class: 'cm-empty', text: 'Loading what\u2019s coming\u2026' })]),
-        el('div', { class: 'cta', style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px' }, [
+        el('div', { class: 'cm-row', id: 'cm-t-row' }, [el('p', { class: 'cm-empty', text: 'Loading\u2026' })]),
+        el('div', { class: 'cta', style: 'margin-top:8px' }, [
           el('button', { type: 'button', class: 'cm-btn', onclick: function () { openPanel('coming'); } }, ['See what\u2019s coming']),
           el('button', { type: 'button', class: 'cm-btn ghost', onclick: function () { openPanel('share'); } }, ['Share an idea'])])]);
-      news.parentNode.insertBefore(t, news.nextSibling);
+      var anchor = document.getElementById('notify-card') || secs;
+      if (anchor) anchor.parentNode.insertBefore(t, anchor.nextSibling);
     }
+    setGuest(!token());
+  }
+  function setGuest(g) {
+    document.body.classList.toggle('mmm-guest', g);
+    document.body.classList.toggle('mmm-member', !g);
   }
   function renderTeaser() {
     var row = document.getElementById('cm-t-row'); if (!row) return;
@@ -74,28 +101,26 @@
   }
 
   /* ---------------- the side panel ---------------- */
-  var TABS = [['join', 'Join'], ['coming', 'Coming up'], ['showcase', 'Showcase'], ['share', 'Share an idea'], ['about', 'About us'], ['rules', 'Guidelines']];
-  var panel, scrim, body;
+  var VIEWS = {
+    join: ['Join free', '\uD83D\uDC9C'], vision: ['Our vision', '\uD83C\uDF1F'], how: ['How buying works', '\uD83D\uDC5B'],
+    coming: ['Coming up', '\u2728'], showcase: ['What people make', '\uD83C\uDFA8'], share: ['Ideas & questions', '\uD83D\uDCA1'],
+    about: ['About us & links', '\uD83C\uDFE0'], rules: ['Community guidelines', '\uD83E\uDD1D'], menu: ['Menu', '']
+  };
+  var panel, scrim, body, backBtn, titleEl;
   function build() {
     scrim = el('div', { class: 'cm-scrim', hidden: true, onclick: closePanel });
-    var tabs = el('div', { class: 'cm-tabs', role: 'tablist', 'aria-label': 'Community sections' });
-    TABS.forEach(function (t) {
-      tabs.appendChild(el('button', { type: 'button', role: 'tab', id: 'cm-tab-' + t[0], 'aria-controls': 'cm-body', 'aria-selected': 'false', onclick: function () { show(t[0]); } }, [t[1]]));
-    });
-    tabs.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      var i = TABS.findIndex(function (t) { return t[0] === tab; });
-      i = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
-      show(TABS[i][0]); document.getElementById('cm-tab-' + TABS[i][0]).focus(); e.preventDefault();
-    });
-    body = el('div', { class: 'cm-body', id: 'cm-body', role: 'tabpanel', tabindex: '-1' });
+    backBtn = el('button', { type: 'button', class: 'cm-back', 'aria-label': 'Back to the menu', hidden: true, onclick: function () { show('menu'); backBtn.blur(); var f = body.querySelector('button'); if (f) f.focus(); } }, ['\u2039 Menu']);
+    titleEl = el('h2', { id: 'cm-title' }, ['Menu']);
+    body = el('div', { class: 'cm-body', id: 'cm-body', tabindex: '-1' });
     panel = el('div', { class: 'cm-panel', id: 'cm-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cm-title', hidden: true }, [
-      el('div', { class: 'cm-top' }, [el('img', { src: 'icon-192.png', alt: '', width: '44', height: '44' }),
-        el('h2', { id: 'cm-title' }, ['Our community', el('small', { text: 'Magic Mouse Memories' })]),
-        el('button', { type: 'button', class: 'cm-x', 'aria-label': 'Close the community panel', onclick: closePanel }, ['\u00d7'])]),
-      tabs, body]);
+      el('div', { class: 'cm-top' }, [el('img', { src: 'icon-192.png', alt: '', width: '40', height: '40' }), backBtn, titleEl,
+        el('button', { type: 'button', class: 'cm-x', 'aria-label': 'Close the menu', onclick: closePanel }, ['\u00d7'])]),
+      body]);
+    document.addEventListener('keydown', function (e) {
+      if (!open || e.key !== 'Escape') return;
+      e.preventDefault(); if (tab !== 'menu') { show('menu'); var f = body.querySelector('button,a[href]'); if (f) f.focus(); } else closePanel();
+    });
     panel.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); closePanel(); return; }
       if (e.key !== 'Tab') return;
       var f = Array.prototype.filter.call(panel.querySelectorAll('button,a[href],input,textarea,select,[tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null && !x.closest('.cm-hp'); });
       if (!f.length) return;
@@ -106,12 +131,12 @@
   }
   function openPanel(which, postId) {
     if (!panel) build();
-    lastFocus = document.activeElement;
+    if (!open) lastFocus = document.activeElement;
     scrim.hidden = false; panel.hidden = false; open = true;
     document.body.classList.add('cm-lock');
     requestAnimationFrame(function () { scrim.classList.add('on'); panel.classList.add('on'); });
-    show(which || tab, postId);
-    setTimeout(function () { var x = panel.querySelector('.cm-x'); if (x && !postId) x.focus(); }, 60);
+    show(which || 'menu', postId);
+    setTimeout(function () { if (postId) return; var x = which && which !== 'menu' ? backBtn : panel.querySelector('.cm-x'); if (x) x.focus(); }, 60);
     load();
   }
   function closePanel() {
@@ -123,43 +148,86 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function show(which, postId) {
+    if (!VIEWS[which]) which = 'menu';
     tab = which;
-    TABS.forEach(function (t) { var b = document.getElementById('cm-tab-' + t[0]); if (b) { b.setAttribute('aria-selected', t[0] === which ? 'true' : 'false'); b.tabIndex = t[0] === which ? 0 : -1; } });
-    body.setAttribute('aria-labelledby', 'cm-tab-' + which);
+    titleEl.textContent = VIEWS[which][0];
+    backBtn.hidden = which === 'menu';
     render(postId);
     if (!postId) body.scrollTop = 0;
   }
   function render(postId) {
     if (!body) return;
+    Array.prototype.forEach.call(body.querySelectorAll('[data-cm-moved]'), function (n) { holder.appendChild(n); });
     body.textContent = '';
-    ({ join: viewJoin, coming: viewComing, showcase: viewShowcase, share: viewShare, about: viewAbout, rules: viewRules })[tab]();
+    ({ menu: viewMenu, join: viewJoin, vision: viewVision, how: viewHow, coming: viewComing, showcase: viewShowcase, share: viewShare, about: viewAbout, rules: viewRules })[tab]();
     if (postId) {
       var c = document.getElementById('cm-post-' + postId);
       if (c) { c.scrollIntoView({ block: 'start' }); var h = c.querySelector('h4'); if (h) { h.tabIndex = -1; h.focus(); } }
     }
   }
+  function moveIn(id) { var n = document.getElementById(id); if (n) body.appendChild(n); }
+
+  /* ---------------- the menu ---------------- */
+  function tile(view, sub) {
+    return el('button', { type: 'button', class: 'cm-tile', onclick: function () { show(view); var b = backBtn; setTimeout(function () { b.focus(); }, 30); } }, [
+      el('span', { class: 'cm-tile-ic', 'aria-hidden': 'true', text: VIEWS[view][1] }), el('span', { class: 'cm-tile-tx' }, [el('b', { text: VIEWS[view][0] }), el('small', { text: sub })]), el('span', { class: 'cm-tile-go', 'aria-hidden': 'true', text: '\u203a' })]);
+  }
+  function shopLink(label, cat, ic) {
+    return el('button', { type: 'button', class: 'cm-shop', onclick: function () {
+      closePanel();
+      if (document.body.classList.contains('mmm-guest')) { setTimeout(function () { openPanel('join'); }, 340); return; }
+      var b = document.querySelector('#sections [data-cat="' + cat + '"]') || document.getElementById('news-btn');
+      setTimeout(function () { if (b) b.click(); }, 330);
+    } }, [el('span', { 'aria-hidden': 'true', text: ic }), label]);
+  }
+  function viewMenu() {
+    var guest = !state.me.signedIn && document.body.classList.contains('mmm-guest');
+    if (guest) body.appendChild(el('div', { class: 'cm-hello' }, [el('b', { text: 'Join free to see everything' }), el('span', { text: 'No card needed. Nothing to pay until you buy.' }), el('a', { class: 'cm-btn', href: 'wallet.html', text: 'Join free' })]));
+    else if (state.me.name) body.appendChild(el('p', { class: 'cm-hi', text: 'Hi, ' + state.me.name.split(' ')[0] + '!' }));
+    body.appendChild(el('p', { class: 'cm-sec', text: 'Shop' + (guest ? ' (members)' : '') }));
+    body.appendChild(el('div', { class: 'cm-shops' }, [shopLink('Preorders', 'preorder', '\uD83D\uDCC5'), shopLink('Ready to buy', 'regular', '\u2728'), shopLink('Closet finds', 'clearance', '\uD83D\uDCE6'), shopLink('News', 'news', '\uD83D\uDCE3')]));
+    body.appendChild(el('p', { class: 'cm-sec', text: 'Get started' }));
+    body.appendChild(tile('join', guest ? 'Free, takes a minute' : 'You\u2019re a member'));
+    body.appendChild(tile('how', 'The wallet, preorders, shipping'));
+    body.appendChild(tile('vision', 'Where we\u2019re headed'));
+    body.appendChild(el('p', { class: 'cm-sec', text: 'Community' }));
+    body.appendChild(tile('coming', 'Heart upcoming items and plans'));
+    body.appendChild(tile('showcase', 'Creations from our community'));
+    body.appendChild(tile('share', 'Send us an idea or a question'));
+    body.appendChild(tile('about', 'Whatnot, social media and more'));
+    body.appendChild(tile('rules', 'Six short rules'));
+  }
+  // Long lists show just their bold headings; tap one to read it.
+  function compact(list) {
+    if (!list || list.getAttribute('data-cm-compact')) return;
+    list.setAttribute('data-cm-compact', '1');
+    Array.prototype.forEach.call(list.children, function (li, i) {
+      var head = li.querySelector('b'); if (!head) return;
+      var more = el('div', { class: 'cm-more', id: 'cm-more-' + list.className.replace(/\W/g, '') + i });
+      Array.prototype.slice.call(li.childNodes).forEach(function (n) { if (n !== head && !(n.contains && n.contains(head))) more.appendChild(n); });
+      var btn = el('button', { type: 'button', class: 'cm-fold', 'aria-expanded': 'false', 'aria-controls': more.id });
+      btn.appendChild(head); btn.appendChild(el('span', { class: 'cm-fold-ic', 'aria-hidden': 'true', text: '+' }));
+      btn.onclick = function () { var on = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); li.classList.toggle('cm-open', on); };
+      li.textContent = ''; li.appendChild(btn); li.appendChild(more);
+    });
+  }
+  function viewVision() { moveIn('vision'); compact(body.querySelector('.v-list')); }
+  function viewHow() { moveIn('how'); moveIn('wallet'); compact(body.querySelector('#how .steps')); }
   function gate(what) {
-    return el('div', { class: 'cm-gate' }, ['Only signed-up customers can ' + what + '. ', el('a', { href: 'wallet.html', text: 'Sign up or sign in' }), ' with your real name and email \u2014 it\u2019s free.']);
+    return el('div', { class: 'cm-gate' }, ['Only signed-up customers can ' + what + '. ', el('a', { href: 'wallet.html', text: 'Sign up or sign in' }), ' \u2014 it\u2019s free, no card needed.']);
   }
 
   /* ---------------- Join: how to join + the overall plan ---------------- */
   function viewJoin() {
-    body.appendChild(el('h3', { text: 'Welcome! Here\u2019s how to join' }));
-    body.appendChild(el('p', { text: 'We make unique 3D prints that bring the magic home to families, and we\u2019re growing this into a friendly place for makers and the people who love what they make.' }));
     var signed = state.me.signedIn;
+    body.appendChild(el('div', { class: 'cm-free' }, [el('b', { text: 'Joining is free.' }), ' No card, no payment. Nothing is required until you buy something.']));
     body.appendChild(el('ol', { class: 'cm-steps' }, [
-      el('li', {}, [el('b', { text: signed ? 'You\u2019re signed up' : 'Sign up' }), el('br'), signed ? ('Signed in as ' + state.me.name + '.') : 'Use your real first and last name and your email. A business name is optional. ', signed ? null : el('a', { href: 'wallet.html', text: 'Sign up' })]),
-      el('li', {}, [el('b', { text: 'Turn on alerts' }), el('br'), 'Get a heads-up on your phone when we post a new item, preorder or news. Tap the bell at the top of the shop.']),
-      el('li', {}, [el('b', { text: 'Heart and comment' }), el('br'), 'See what\u2019s coming, heart the things you love and leave a short comment. It tells us what to make next. ', el('button', { type: 'button', class: 'cm-btn ghost', style: 'min-height:36px;margin-top:6px', onclick: function () { show('coming'); } }, ['See what\u2019s coming'])]),
-      el('li', {}, [el('b', { text: 'Share ideas and your makes' }), el('br'), 'Send us an idea, a question or a photo of something you make. It comes privately to us, and we reply right here. ', el('button', { type: 'button', class: 'cm-btn ghost', style: 'min-height:36px;margin-top:6px', onclick: function () { show('share'); } }, ['Share an idea'])])]));
-    body.appendChild(el('p', { style: 'font-size:13px;color:var(--muted)', text: 'Signing up doesn\u2019t check your identity or your email yet, so please be yourself. Your email is never shown to other people; comments show your first name and last initial (and your business name if you added one).' }));
-    body.appendChild(el('h3', { text: 'The bigger plan' }));
-    body.appendChild(el('ul', { class: 'cm-plan' }, [
-      el('li', {}, [el('b', { text: 'Now: ' }), 'Browse our preorders, items ready to buy and closet finds, get alerts, heart and comment on what\u2019s coming, and send us ideas.']),
-      el('li', {}, [el('b', { text: 'Coming soon: the wallet. ' }), 'Add money ahead of time and pay for items, preorders and shipping from your balance. ', el('a', { href: '#how', onclick: closePanel, text: 'How the wallet will work' }), '. Nothing can be paid on the site yet.']),
-      el('li', {}, [el('b', { text: 'Later: a home for makers. ' }), 'A digital marketplace and community where crafters and small businesses can show their work, share ideas and markets, and help each other grow.']),
-      el('li', {}, [el('b', { text: 'An idea we\u2019re exploring: ' }), 'tools for other small businesses to hear from and answer their own customers, like this, for a small fee to the business. It\u2019s only a plan for now, and taking part as a customer will always be free.'])]));
-    body.appendChild(el('p', {}, ['Please read our short ', el('button', { type: 'button', style: 'border:0;background:none;padding:0;color:var(--lav-ink);font:inherit;text-decoration:underline;cursor:pointer', onclick: function () { show('rules'); } }, ['community guidelines']), ' before you post.']));
+      el('li', {}, [el('b', { text: signed ? 'You\u2019re a member' : 'Join free' }), el('br'), signed ? ('Signed in as ' + state.me.name + '.') : 'Your real first and last name (the one on your ID) and your email. A business name is optional.']),
+      el('li', {}, [el('b', { text: 'See everything' }), el('br'), 'Members see every preorder, item and closet find.']),
+      el('li', {}, [el('b', { text: 'Turn on alerts' }), el('br'), 'Tap the bell at the top to hear about new pieces first.']),
+      el('li', {}, [el('b', { text: 'Heart, comment, share ideas' }), el('br'), 'Help us decide what to make next.'])]));
+    body.appendChild(signed ? el('a', { class: 'cm-btn ghost', href: 'wallet.html', style: 'width:100%', text: 'Open my account' }) : el('a', { class: 'cm-btn', href: 'wallet.html', style: 'width:100%', text: 'Join free' }));
+    body.appendChild(el('p', { class: 'cm-fine', text: 'Nicknames and made-up names aren\u2019t accepted. We don\u2019t check IDs or emails, so please be yourself. Your email is never shown to others.' }));
   }
 
   /* ---------------- posts (Coming up + Showcase) ---------------- */
@@ -356,7 +424,7 @@
 
   /* ---------------- data ---------------- */
   function handleAuth(e) {
-    if (e && e.status === 401 && token()) { localStorage.removeItem(TOK); state.me = { signedIn: false, name: '' }; }
+    if (e && e.status === 401 && token()) { localStorage.removeItem(TOK); state.me = { signedIn: false, name: '' }; setGuest(true); }
   }
   var loading = null;
   function load() { if (!loading) loading = doLoad().finally(function () { loading = null; }); return loading; }
@@ -368,6 +436,7 @@
       catch (e) { if (e.status === 401 && token()) { localStorage.removeItem(TOK); j = await api('/api/community'); } else throw e; }
       state.posts = j.posts || []; state.business = j.business || state.business; state.me = j.me || state.me; state.limits = j.limits || state.limits;
       state.loaded = true;
+      setGuest(!state.me.signedIn);
     } catch (e) { state.failed = true; }
     renderTeaser();
     if (open && !(body && body.contains(document.activeElement) && document.activeElement.matches('textarea,input,select'))) render();
@@ -375,7 +444,7 @@
   function fromHash() {
     var m = /^#post-([A-Za-z0-9_]+)$/.exec(location.hash);
     if (m) { var p = state.posts.find(function (x) { return x.id === m[1]; }); openPanel(p && p.kind === 'showcase' ? 'showcase' : 'coming', m[1]); return; }
-    var t = /^#community-(join|coming|showcase|share|about|rules)$/.exec(location.hash);
+    var t = /^#community-(menu|join|vision|how|coming|showcase|share|about|rules)$/.exec(location.hash);
     if (t) openPanel(t[1]);
   }
   hooks();
