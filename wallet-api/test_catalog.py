@@ -307,3 +307,39 @@ def test_wallet_still_isolated():
     names = {r[0] for r in w.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert not names & {"admins", "products", "sessions", "images"}
     assert os.environ["WALLET_DB"] != os.environ["CATALOG_DB"]
+
+
+def _mp4(seconds, brand=b"isom", timescale=1000):
+    box = lambda t, p: (8 + len(p)).to_bytes(4, "big") + t + p
+    mvhd = box(b"mvhd", b"\x00\x00\x00\x00" + b"\x00" * 8 + timescale.to_bytes(4, "big") + int(seconds * timescale).to_bytes(4, "big") + b"\x00" * 80)
+    return box(b"ftyp", brand + b"\x00\x00\x02\x00" + brand) + box(b"moov", mvhd) + box(b"mdat", b"\x00" * 2048)
+
+
+def test_video_upload_limits_and_access():
+    c = client()
+    csrf, _, _ = make_seller(c, email="video@example.com")
+    pid = c.post("/api/admin/products", headers=H(csrf), json={"type": "regular", "title": "Vid item", "status": "draft"}).json["id"]
+    up = lambda data, name="v.mp4": c.post("/api/admin/products/%s/video" % pid, headers=H(csrf),
+                                          data={"video": (io.BytesIO(data), name)}, content_type="multipart/form-data")
+    assert up(b"<script>alert(1)</script>").status_code == 415
+    assert up(photo_bytes(), "x.jpg").status_code == 415
+    assert up(_mp4(75)).status_code == 415
+    assert up(b"\x00" * (catalog.MAX_VIDEO_BYTES + 10)).status_code == 413
+    assert client().post("/api/admin/products/%s/video" % pid, data={"video": (io.BytesIO(_mp4(5)), "v.mp4")},
+                         content_type="multipart/form-data").status_code == 401
+    r = up(_mp4(12.5, brand=b"qt  "), "clip.mov")
+    assert r.status_code == 201, r.json
+    v = r.json["video"]
+    assert v["type"] == "video/quicktime" and v["url"].endswith(".mov") and v["seconds"] == 12.5
+    assert up(_mp4(5)).status_code == 400  # one per item
+    # draft video hidden from the public, visible to the seller
+    assert client().get(v["url"]).status_code == 404
+    r = c.get(v["url"], headers={"Range": "bytes=0-99"})
+    assert r.status_code == 206 and r.headers["Content-Type"] == "video/quicktime" and len(r.data) == 100
+    c.patch("/api/admin/products/%s" % pid, headers=H(csrf), json={"status": "published"})
+    item = next(i for i in client().get("/api/catalog").json["items"] if i["id"] == pid)
+    assert item["video"]["url"] == v["url"]
+    assert client().get(v["url"]).status_code == 200
+    r = c.delete("/api/admin/products/%s/video/%s" % (pid, v["id"]), headers=H(csrf))
+    assert r.status_code == 200 and r.json["video"] is None
+    assert client().get(v["url"]).status_code == 404

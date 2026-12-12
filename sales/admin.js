@@ -167,7 +167,8 @@ $('#ed-types').addEventListener('click', e => { const b = e.target.closest('.typ
 $('#f-edit').addEventListener('input', () => dirty = true);
 
 function openEditor(p){
-  cur = p; dirty = false; msg('#ed-msg', '');
+  cur = p; dirty = false; msg('#ed-msg', ''); msg('#ed-pmsg', ''); vUploading = false;
+  $('#ed-name-tip').hidden = !!p;
   $('#ed-title').textContent = p ? 'Edit item' : 'New item';
   $('#ed-name').value = p ? p.title : '';
   $('#ed-price').value = p && p.priceCents != null ? (p.priceCents / 100).toFixed(2) : '';
@@ -177,7 +178,7 @@ function openEditor(p){
   $('#ed-qty').value = p && p.qty != null ? p.qty : '';
   $('#ed-closes').value = p && p.closes ? p.closes : '';
   setType(p ? p.type : 'preorder');
-  renderState(); renderPhotos();
+  renderState(); renderPhotos(); renderVideo();
   screen('s-edit', p ? 'Edit item' : 'New item');
   if (!p) setTimeout(() => $('#ed-name').focus(), 50);
 }
@@ -240,29 +241,83 @@ async function shrink(file){
     return blob && blob.size < file.size ? new File([blob], 'photo.jpg', {type: 'image/jpeg'}) : file;
   } catch (e) { return file; }
 }
+// Photos and the video need a saved item, which needs a name. Say so right under the photos, then take them to the name box.
+async function needItem(what){
+  if (cur) return true;
+  if (!$('#ed-name').value.trim()) {
+    msg('#ed-pmsg', `Type the item's name in step 1 first, then add ${what}.`);
+    $('#ed-name').scrollIntoView({behavior: 'smooth', block: 'center'}); $('#ed-name').focus();
+    return false;
+  }
+  if (!await save('draft', {quiet: true})) { msg('#ed-pmsg', $('#ed-msg').textContent || 'Could not save the item.'); return false; }
+  toast('Saved as a draft'); return true;
+}
 async function addPhotos(files){
-  msg('#ed-msg', '');
+  msg('#ed-msg', ''); msg('#ed-pmsg', '');
   if (!files.length) return;
-  if (!cur) { if (!$('#ed-name').value.trim()) { msg('#ed-msg', 'Give the item a name first, then add photos.'); $('#ed-name').focus(); renderPhotos(); return; }
-    if (!await save('draft', {quiet: true})) { renderPhotos(); return; } toast('Saved as a draft'); }
+  if (!await needItem('photos')) { renderPhotos(); return; }
   const room = 8 - cur.images.length; files = files.slice(0, room);
   uploading = files.length; renderPhotos();
   for (const f of files) {
     const fd = new FormData(); fd.append('photo', await shrink(f));
     try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/images`, {method:'POST', form: fd}); cur.images = j.images; upsert(cur); }
-    catch (x) { msg('#ed-msg', (f.name ? f.name + ': ' : '') + x.message); }
+    catch (x) { msg('#ed-pmsg', (f.name ? f.name + ': ' : '') + x.message); }
     uploading--; renderPhotos();
   }
 }
 async function removePhoto(id){
   if (!confirm('Remove this photo?')) return;
   try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/images/${encodeURIComponent(id)}`, {method:'DELETE'}); cur.images = j.images; upsert(cur); renderPhotos(); }
-  catch (x) { msg('#ed-msg', x.message); }
+  catch (x) { msg('#ed-pmsg', x.message); }
 }
 async function makeCover(id){
   const ids = [id, ...cur.images.map(i => i.id).filter(x => x !== id)];
   try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/images/order`, {method:'POST', body:{ids}}); cur.images = j.images; upsert(cur); renderPhotos(); }
-  catch (x) { msg('#ed-msg', x.message); }
+  catch (x) { msg('#ed-pmsg', x.message); }
+}
+
+/* ---------- video (one per item, MP4 or MOV, 60 s and 20 MB at most; the server checks too) ---------- */
+const V_MAX_BYTES = 20 * 1024 * 1024, V_MAX_SECONDS = 60;
+let vUploading = false;
+function renderVideo(){
+  const v = cur && cur.video;
+  let h;
+  if (vUploading) h = '<div class="vbusy">Uploading video… keep this page open.</div>';
+  else if (v) h = `<div class="vid"><button type="button" class="x" id="ed-vdel" aria-label="Remove video">&times;</button>
+     <video src="${esc(v.url)}" controls playsinline preload="metadata"></video></div>`;
+  else h = `<label class="addvid">+ Add a video<input type="file" id="ed-vfile" accept="video/mp4,video/quicktime,video/*"></label>`;
+  $('#ed-video').innerHTML = h;
+  const f = $('#ed-vfile'); if (f) f.addEventListener('change', e => addVideo(e.target.files[0]));
+  const d = $('#ed-vdel'); if (d) d.addEventListener('click', removeVideo);
+}
+function videoSeconds(file){
+  return new Promise(res => {
+    const u = URL.createObjectURL(file), el = document.createElement('video');
+    const done = s => { URL.revokeObjectURL(u); res(s); };
+    el.preload = 'metadata'; el.muted = true;
+    el.onloadedmetadata = () => done(isFinite(el.duration) ? el.duration : null);
+    el.onerror = () => done(null);
+    setTimeout(() => done(null), 8000);
+    el.src = u;
+  });
+}
+async function addVideo(file){
+  msg('#ed-msg', ''); msg('#ed-pmsg', '');
+  if (!file) return;
+  if (file.size > V_MAX_BYTES) { msg('#ed-pmsg', `That video is ${(file.size / 1048576).toFixed(0)} MB. Videos can be 20 MB at most. Try a shorter clip.`); renderVideo(); return; }
+  const secs = await videoSeconds(file);
+  if (secs && secs > V_MAX_SECONDS + 0.5) { msg('#ed-pmsg', `That video is ${Math.round(secs)} seconds long. Videos can be 60 seconds at most.`); renderVideo(); return; }
+  if (!await needItem('a video')) { renderVideo(); return; }
+  vUploading = true; renderVideo();
+  const fd = new FormData(); fd.append('video', file);
+  try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/video`, {method:'POST', form: fd}); cur.video = j.video; upsert(cur); toast('Video added'); }
+  catch (x) { msg('#ed-pmsg', x.message); }
+  vUploading = false; renderVideo();
+}
+async function removeVideo(){
+  if (!cur || !cur.video || !confirm('Remove this video?')) return;
+  try { const j = await api(`/api/admin/products/${encodeURIComponent(cur.id)}/video/${encodeURIComponent(cur.video.id)}`, {method:'DELETE'}); cur.video = j.video; upsert(cur); renderVideo(); }
+  catch (x) { msg('#ed-pmsg', x.message); }
 }
 
 /* ---------- account ---------- */

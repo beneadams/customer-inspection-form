@@ -69,6 +69,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 .addph{aspect-ratio:1;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;color:#c9b8ff;font:600 13.5px var(--sans);cursor:pointer;text-align:center;padding:6px;margin:0}
 .addph span{display:block;font-size:26px;line-height:1}
 .addph input{display:none}
+.callout-name{background:rgba(201,184,255,.14);border:1px solid #c9b8ff;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.vh{margin:16px 0 2px;font:600 15px var(--sans)}
+.vid{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;margin-top:8px}
+.vid video{display:block;width:100%;max-height:360px}
+.vid .x{position:absolute;top:6px;right:6px;border:0;border-radius:50%;width:32px;height:32px;background:rgba(10,8,25,.75);color:#fff;font-size:17px;cursor:pointer;z-index:2}
+.addvid{display:block;border-radius:12px;border:2px dashed var(--line);color:#c9b8ff;font:600 14px var(--sans);cursor:pointer;text-align:center;padding:14px 6px;margin:8px 0 0}
+.addvid input{display:none}
+.vbusy{color:var(--muted);font-size:13.5px;padding:12px 2px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(20,17,43,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}.bar .btn{margin:0}
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
@@ -223,11 +231,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <button class="link" type="button" id="ed-back" style="padding:0 0 6px">&#8249; All items</button>
 <h2 id="ed-title">New item</h2><p class="sub" id="ed-sub">Fill this in, then publish it to the shop.</p>
 <form id="f-edit" novalidate>
-<div class="card"><h3><span class="num">1</span>Photos</h3>
-<p class="lead">Up to 8. The first one is the cover. Location data is removed from every photo.</p>
-<div class="photos" id="ed-photos"></div></div>
-
-<div class="card"><h3><span class="num">2</span>Details</h3>
+<p class="callout-name" id="ed-name-tip"><b>Start with the name.</b> Type the item's name first, then add photos and a video.</p>
+<div class="card"><h3><span class="num">1</span>Details</h3>
 <label>What kind of post?</label>
 <div class="types" id="ed-types">
 <button type="button" class="type" data-t="preorder" aria-pressed="false"><span>&#128197;</span>Preorder</button>
@@ -238,6 +243,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <div class="row"><label>Price <span class="opt">(optional)</span><input id="ed-price" inputmode="decimal" placeholder="0.00"></label>
 <label>Price note <span class="opt">(optional)</span><input id="ed-pnote" maxlength="120" placeholder="e.g. + shipping"></label></div>
 <label>Description<textarea id="ed-desc" maxlength="4000" placeholder="Size, colors, materials, what's included"></textarea></label></div>
+
+<div class="card"><h3><span class="num">2</span>Photos and video</h3>
+<p class="lead">Up to 8 photos. The first one is the cover. Location data is removed from every photo.</p>
+<div class="photos" id="ed-photos"></div>
+<div id="ed-pmsg"></div>
+<h4 class="vh">Video <span class="opt">(optional)</span></h4>
+<p class="lead">One video per item: MP4 or MOV, up to 60 seconds and 20 MB.</p>
+<div id="ed-video"></div></div>
 
 <div class="card"><h3><span class="num">3</span>Options and stock <span class="opt" style="font-weight:400;color:var(--muted);font-size:13px">(optional)</span></h3>
 <label>Customization choices<textarea id="ed-opts" maxlength="1000" style="min-height:70px" placeholder="e.g. Colors: pink, blue, gold. Name added for $3."></textarea></label>
@@ -269,5 +282,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 
 <div class="bar" id="bar-list" hidden><div class="in"><button class="btn" type="button" id="p-new">+ Add an item</button></div></div>
 <div class="bar" id="bar-edit" hidden><div class="in"><button class="btn ghost" type="button" id="ed-save">Save draft</button><button class="btn" type="button" id="ed-publish">Publish</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body></html>

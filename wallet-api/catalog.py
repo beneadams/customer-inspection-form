@@ -1,7 +1,7 @@
 """MMM Sales product catalog and seller admin.
 
-Public:  GET /api/catalog (published products only), GET /media/<file> (photos of
-         published products).
+Public:  GET /api/catalog (published products only), GET /media/<file> (photos and
+         the optional short video of published products).
 Sellers: /api/admin/* - email + password, then a 6-digit authenticator code (TOTP).
          Two-factor is required by default (REQUIRE_2FA=yes). Accounts are created only
          from a one-time invite link minted on the server (manage_admin.py invite);
@@ -34,6 +34,11 @@ TYPES = ("preorder", "regular", "clearance", "news")
 STATUSES = ("draft", "published", "archived")
 MAX_PHOTOS = 8
 MAX_UPLOAD = 12 * 1024 * 1024
+# One short video per item. Kept small on purpose: the free hosting plan has little disk space.
+MAX_VIDEOS = 1
+MAX_VIDEO_BYTES = 20 * 1024 * 1024
+MAX_VIDEO_SECONDS = 60
+VIDEO_TYPES = {"mp4": "video/mp4", "mov": "video/quicktime"}
 PRE_MFA_TTL = 10 * 60
 SESSION_TTL = 7 * 24 * 3600
 IDLE_TTL = 3 * 24 * 3600
@@ -91,6 +96,9 @@ CREATE TABLE IF NOT EXISTS products(
 CREATE TABLE IF NOT EXISTS images(
   id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id), file TEXT UNIQUE NOT NULL,
   width INTEGER, height INTEGER, sort INTEGER NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS videos(
+  id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id), file TEXT UNIQUE NOT NULL,
+  mime TEXT NOT NULL, bytes INTEGER NOT NULL, seconds REAL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(
   id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id TEXT, action TEXT NOT NULL, ref TEXT, at INTEGER NOT NULL);
 """
@@ -562,13 +570,20 @@ def images_for(pid):
             for r in cdb().execute("SELECT * FROM images WHERE product_id=? ORDER BY sort, created", (pid,))]
 
 
+def video_for(pid):
+    r = cdb().execute("SELECT * FROM videos WHERE product_id=? ORDER BY created LIMIT 1", (pid,)).fetchone()
+    if not r:
+        return None
+    return dict(id=r["id"], url="/media/" + r["file"], type=r["mime"], seconds=r["seconds"], bytes=r["bytes"])
+
+
 def product_json(r, admin=False):
     price = money_str(r["price_cents"])
     if r["price_note"]:
         price = (price + " " + r["price_note"]).strip()
     d = dict(id=r["id"], type=r["type"], title=r["title"], text=r["description"], price=price,
              priceCents=r["price_cents"], priceNote=r["price_note"], options=r["options"], qty=r["qty"],
-             closes=r["closes"], posted=iso(r["posted"] or r["created"]), images=images_for(r["id"]))
+             closes=r["closes"], posted=iso(r["posted"] or r["created"]), images=images_for(r["id"]), video=video_for(r["id"]))
     if admin:
         d.update(status=r["status"], created=iso(r["created"]), updated=iso(r["updated"]))
     return d
@@ -742,11 +757,120 @@ def admin_order_images(pid):
     return jsonify(images=images_for(pid))
 
 
+def _boxes(buf, start, end):
+    """Walk ISO base media (MP4/MOV) boxes: yields (type, payload_start, box_end)."""
+    i = start
+    while i + 8 <= end:
+        size = int.from_bytes(buf[i:i + 4], "big")
+        typ = buf[i + 4:i + 8]
+        hdr = 8
+        if size == 1:
+            if i + 16 > end:
+                return
+            size = int.from_bytes(buf[i + 8:i + 16], "big")
+            hdr = 16
+        elif size == 0:
+            size = end - i
+        if size < hdr or i + size > end:
+            return
+        yield typ, i + hdr, i + size
+        i += size
+
+
+def check_video(raw):
+    """Accept only a real MP4 or MOV file and read its length. Returns (ext, mime, seconds)."""
+    bad = ValueError("That video can't be used. Choose an MP4 or MOV video (iPhone and Android videos work).")
+    top = list(_boxes(raw, 0, len(raw)))
+    if not top or top[0][0] != b"ftyp":
+        raise bad
+    ftyp = top[0]
+    brand = raw[ftyp[1]:ftyp[1] + 4]
+    ext = "mov" if brand == b"qt  " else "mp4"
+    moov = next((b for b in top if b[0] == b"moov"), None)
+    if not moov or not any(b[0] == b"mdat" for b in top):
+        raise bad
+    mvhd = next((b for b in _boxes(raw, moov[1], moov[2]) if b[0] == b"mvhd"), None)
+    if not mvhd:
+        raise bad
+    p = mvhd[1]
+    version = raw[p]
+    if version == 1:
+        timescale = int.from_bytes(raw[p + 20:p + 24], "big")
+        duration = int.from_bytes(raw[p + 24:p + 32], "big")
+    else:
+        timescale = int.from_bytes(raw[p + 12:p + 16], "big")
+        duration = int.from_bytes(raw[p + 16:p + 20], "big")
+    if not timescale:
+        raise bad
+    seconds = duration / timescale
+    if seconds > MAX_VIDEO_SECONDS + 0.5:
+        raise ValueError("That video is %d seconds long. Videos can be %d seconds at most." % (round(seconds), MAX_VIDEO_SECONDS))
+    return ext, VIDEO_TYPES[ext], round(seconds, 1)
+
+
+@bp.post("/api/admin/products/<pid>/video")
+def admin_add_video(pid):
+    s, e = require()
+    if e:
+        return e
+    c = cdb()
+    if not c.execute("SELECT 1 FROM products WHERE id=?", (pid,)).fetchone():
+        return err("Not found", 404)
+    if c.execute("SELECT COUNT(*) FROM videos WHERE product_id=?", (pid,)).fetchone()[0] >= MAX_VIDEOS:
+        return err("Each item can have one video. Remove the old one first.")
+    f = request.files.get("video")
+    if not f:
+        return err("Choose a video first.")
+    raw = f.read(MAX_VIDEO_BYTES + 1)
+    if len(raw) > MAX_VIDEO_BYTES:
+        return err("That video is too big (20 MB at most). Try a shorter clip.", 413)
+    try:
+        ext, mime, seconds = check_video(raw)
+    except ValueError as x:
+        return err(str(x), 415)
+    name = uuid.uuid4().hex + "." + ext
+    path = os.path.join(media_dir(), name)
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(raw)
+    os.replace(path + ".tmp", path)
+    vid = "vid_" + uuid.uuid4().hex[:16]
+    c.execute("INSERT INTO videos(id,product_id,file,mime,bytes,seconds,created) VALUES(?,?,?,?,?,?,?)",
+              (vid, pid, name, mime, len(raw), seconds, now()))
+    c.execute("UPDATE products SET updated=?, updated_by=? WHERE id=?", (now(), s["admin_id"], pid))
+    audit(s["admin_id"], "video_added", pid)
+    return jsonify(video=video_for(pid)), 201
+
+
+@bp.delete("/api/admin/products/<pid>/video/<vid>")
+def admin_remove_video(pid, vid):
+    s, e = require()
+    if e:
+        return e
+    c = cdb()
+    r = c.execute("SELECT * FROM videos WHERE id=? AND product_id=?", (vid, pid)).fetchone()
+    if not r:
+        return err("Not found", 404)
+    c.execute("DELETE FROM videos WHERE id=?", (vid,))
+    try:
+        os.remove(os.path.join(media_dir(), r["file"]))
+    except FileNotFoundError:
+        pass
+    c.execute("UPDATE products SET updated=?, updated_by=? WHERE id=?", (now(), s["admin_id"], pid))
+    audit(s["admin_id"], "video_removed", pid)
+    return jsonify(video=video_for(pid))
+
+
 @bp.get("/media/<name>")
 def media(name):
-    if not re.fullmatch(r"[0-9a-f]{32}\.jpg", name):
+    m = re.fullmatch(r"[0-9a-f]{32}\.(jpg|mp4|mov)", name)
+    if not m:
         return err("Not found", 404)
-    r = cdb().execute("SELECT p.status FROM images i JOIN products p ON p.id=i.product_id WHERE i.file=?", (name,)).fetchone()
+    if m.group(1) == "jpg":
+        mime = "image/jpeg"
+        r = cdb().execute("SELECT p.status FROM images i JOIN products p ON p.id=i.product_id WHERE i.file=?", (name,)).fetchone()
+    else:
+        mime = VIDEO_TYPES[m.group(1)]
+        r = cdb().execute("SELECT p.status FROM videos v JOIN products p ON p.id=v.product_id WHERE v.file=?", (name,)).fetchone()
     if not r:
         return err("Not found", 404)
     public = r["status"] == "published"
@@ -754,7 +878,7 @@ def media(name):
         s = load_session()
         if not s or s["stage"] != "full":
             return err("Not found", 404)
-    resp = send_from_directory(os.path.abspath(media_dir()), name, mimetype="image/jpeg")
+    resp = send_from_directory(os.path.abspath(media_dir()), name, mimetype=mime, conditional=True)
     resp.headers["Cache-Control"] = "public, max-age=86400" if public else "private, no-store"
     return resp
 
@@ -762,12 +886,12 @@ def media(name):
 # ---------------------------------------------------------------- wiring
 def init_app(app, static_dir=None):
     """Register the catalog routes; optionally serve the sales app from the same origin."""
-    app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD + 256 * 1024
+    app.config["MAX_CONTENT_LENGTH"] = max(MAX_UPLOAD, MAX_VIDEO_BYTES) + 256 * 1024
     app.register_blueprint(bp)
 
     @app.errorhandler(RequestEntityTooLarge)
     def _too_big(_e):
-        return err("That photo is too big (12 MB at most).", 413)
+        return err("That file is too big. Photos can be 12 MB and videos 20 MB at most.", 413)
 
     @app.after_request
     def _security_headers(resp):
@@ -779,7 +903,7 @@ def init_app(app, static_dir=None):
             h["Cache-Control"] = "no-store"
         if request.path.endswith("/admin.html") or request.path.endswith("/admin"):
             h["Content-Security-Policy"] = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-                                            "img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; "
+                                            "img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; "
                                             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
             h["Cache-Control"] = "no-cache"
         if yes("COOKIE_SECURE", "yes") and request.headers.get("X-Forwarded-Proto", request.scheme) == "https":
